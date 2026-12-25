@@ -1,0 +1,35 @@
+name: Expand Quran Knowledge Graph (Gemini)
+
+on:
+  workflow_dispatch:
+    inputs:
+      surah_ref:
+        description: "Quran reference (e.g., Al-Kahf 18:10)"
+        required: true
+      topic_id:
+        description: "Parent topic node ID (e.g., t-musa, t-sadaqah, t-shukr)"
+        required: true
+        default: "t-shukr"
+
+permissions:
+  contents: write
+
+jobs:
+  expand-graph:
+    runs-on: ubuntu-latest
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install google-genai
+      - run: |
+          python generate_graph_node_with_gemini.py \
+            --surah-ref "${{ github.event.inputs.surah_ref }}" \
+            --topic-id "${{ github.event.inputs.topic_id }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quran-graph-node
+          path: generated_nodes/

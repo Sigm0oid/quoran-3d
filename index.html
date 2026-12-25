@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>quoran-3d — 3D Interactive Quran Constellation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,700&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span>Quran Knowledge Graph</span>
+      <span class="badge">3D SPACE</span>
+    </div>
+    <div class="controls">
+      <input id="searchBox" type="search" placeholder="Search prophet, lesson, ayah..." />
+      <button class="btn active" data-pillar="all">All</button>
+      <button class="btn" data-pillar="p-prophets">Prophets</button>
+      <button class="btn" data-pillar="p-deeds">Deeds</button>
+      <button class="btn" data-pillar="p-charity">Charity</button>
+      <button id="orbitBtn" class="btn active">Auto-Orbit</button>
+      <button id="langBtn" class="btn btn-gold">العربية</button>
+      <a class="btn" href="../index.html">Hub</a>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="space-stage" id="stage">
+      <canvas id="spaceCanvas"></canvas>
+      <div class="hud">
+        <div class="hud-pill">Drag to rotate 3D • Scroll to zoom • Click any star-node to inspect</div>
+        <div class="hud-pill" style="display:flex; gap:10px; align-items:center;">
+          <span style="color:#F7C86A;">● Quran</span>
+          <span style="color:#48E5FF;">● Pillars</span>
+          <span style="color:#A78BFA;">● Topics</span>
+          <span style="color:#34D399;">● Passages</span>
+        </div>
+      </div>
+    </section>
+    <aside id="drawer" class="drawer"></aside>
+  </main>
+
+  <script src="graph_data.js"></script>
+  <script src="quran_rag_engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
