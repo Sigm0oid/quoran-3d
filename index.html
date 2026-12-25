@@ -31,12 +31,17 @@
     <section class="space-stage" id="stage">
       <canvas id="spaceCanvas"></canvas>
       <div class="hud">
-        <div class="hud-pill">Drag to rotate 3D • Scroll to zoom • Click any star-node to inspect</div>
+        <div class="hud-pill" style="display:flex; gap:6px; align-items:center;">
+          <button id="zoomOutBtn" class="btn" title="Zoom out">−</button>
+          <span id="zoomLabel" style="min-width:44px; text-align:center; color:#F3E8FF; font-weight:700;">105%</span>
+          <button id="zoomInBtn" class="btn" title="Zoom in">+</button>
+          <button id="zoomResetBtn" class="btn" title="Reset view">Reset</button>
+        </div>
         <div class="hud-pill" style="display:flex; gap:10px; align-items:center;">
-          <span style="color:#F7C86A;">● Quran</span>
-          <span style="color:#48E5FF;">● Pillars</span>
-          <span style="color:#A78BFA;">● Topics</span>
-          <span style="color:#34D399;">● Passages</span>
+          <span style="color:#FDE047;">● Quran</span>
+          <span style="color:#38BDF8;">● Pillars</span>
+          <span style="color:#C084FC;">● 12 Prophets &amp; Lessons</span>
+          <span style="color:#F472B6;">● Passages</span>
         </div>
       </div>
     </section>

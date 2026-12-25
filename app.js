@@ -27,26 +27,27 @@
     phase: Math.random() * Math.PI * 2,
   }));
 
+  // Wide orbital radii for 12 Prophets + lessons + passages
   const nodes3D = G.nodes.map((n, idx) => {
-    let x = 0, y = 0, z = 0, color = "#48E5FF", radius = 14;
+    let x = 0, y = 0, z = 0, color = "#38BDF8", radius = 14;
     if (n.level === 0) {
-      x = 0; y = -205; z = 0; color = "#F7C86A"; radius = 26;
+      x = 0; y = -230; z = 0; color = "#FDE047"; radius = 26;
     } else if (n.level === 1) {
-      const a = (n.col - 0.14) * Math.PI * 2.15 + 0.4;
-      x = Math.cos(a) * 215; z = Math.sin(a) * 145; y = -85;
-      color = "#48E5FF"; radius = 18;
+      const a = (n.col - 0.16) * Math.PI * 2.15 + 0.4;
+      x = Math.cos(a) * 230; z = Math.sin(a) * 165; y = -105;
+      color = "#38BDF8"; radius = 18;
     } else if (n.level === 2) {
       const level2 = G.nodes.filter((k) => k.level === 2);
       const li = level2.indexOf(n);
-      const a = (li / level2.length) * Math.PI * 2 + 0.2;
-      x = Math.cos(a) * 290; z = Math.sin(a) * 210; y = 45 + (li % 2 ? -18 : 18);
-      color = "#A78BFA"; radius = 14;
+      const a = (li / level2.length) * Math.PI * 2;
+      x = Math.cos(a) * 390; z = Math.sin(a) * 290; y = 30 + (li % 2 ? -24 : 24);
+      color = n.isProphet ? "#FDE047" : "#C084FC"; radius = n.isProphet ? 14 : 13;
     } else {
       const level3 = G.nodes.filter((k) => k.level === 3);
       const li = level3.indexOf(n);
-      const a = (li / level3.length) * Math.PI * 2 + 0.2;
-      x = Math.cos(a) * 245; z = Math.sin(a) * 195; y = 180 + (li % 2 ? 22 : -14);
-      color = "#34D399"; radius = 13;
+      const a = (li / level3.length) * Math.PI * 2;
+      x = Math.cos(a) * 355; z = Math.sin(a) * 265; y = 195 + (li % 2 ? 22 : -16);
+      color = "#F472B6"; radius = 12;
     }
     return { ...n, x, y, z, color, radius, idx };
   });
@@ -90,8 +91,10 @@
     const cx = Math.cos(rotX), sx = Math.sin(rotX);
     const y2 = y * cx - z1 * sx;
     const z2 = y * sx + z1 * cx;
-    const fov = 760 * zoom;
-    const scale = fov / Math.max(180, fov + z2 + 260);
+    const fov = 720;
+    const baseScale = fov / Math.max(120, fov + z2 + 340);
+    // True multiplicative zoom so users can zoom deeply into every Prophet & Passage!
+    const scale = baseScale * zoom;
     return { sx: w / 2 + x1 * scale, sy: h / 2 + y2 * scale, scale, z: z2 };
   }
 
@@ -243,7 +246,7 @@
       ctx.stroke();
 
       // Label — use Arabic calligraphy font (Amiri / Reem Kufi) for Arabic mode, especially Prophets!
-      const isProphet = n.id === "t-ibrahim" || n.id === "t-yusuf" || n.id === "t-musa" || n.id === "p-prophets" || n.id === "quran";
+      const isProphet = !!n.isProphet || n.id === "p-prophets" || n.id === "quran";
       const label = lang === "ar" ? n.title_ar : n.title_en;
       const fontFamily = lang === "ar"
         ? (isProphet ? '"Amiri", "Reem Kufi", "Geeza Pro", serif' : '"Reem Kufi", "Geeza Pro", sans-serif')
@@ -408,10 +411,19 @@
     }
     dragging = false;
   });
+  function setZoom(next) {
+    zoom = Math.max(0.35, Math.min(5.5, next));
+    const zl = document.getElementById("zoomLabel");
+    if (zl) zl.textContent = `${Math.round(zoom * 100)}%`;
+  }
   canvas.addEventListener("wheel", (e) => {
     e.preventDefault();
-    zoom = Math.max(0.65, Math.min(1.9, zoom - e.deltaY * 0.0008));
+    const factor = e.deltaY < 0 ? 1.14 : 0.88;
+    setZoom(zoom * factor);
   }, { passive: false });
+  document.getElementById("zoomInBtn").onclick = () => setZoom(zoom * 1.28);
+  document.getElementById("zoomOutBtn").onclick = () => setZoom(zoom * 0.78);
+  document.getElementById("zoomResetBtn").onclick = () => { rotY = 0.35; rotX = -0.18; setZoom(0.95); };
 
   document.getElementById("searchBox").oninput = (e) => { searchQuery = e.target.value.trim().toLowerCase(); };
   document.querySelectorAll("[data-pillar]").forEach((b) => {
