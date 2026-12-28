@@ -3,7 +3,17 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>quoran-3d — 3D Interactive Quran Constellation</title>
+  <title>quoran-3d — 3D Interactive Quran Constellation &amp; Offline RAG</title>
+  <meta name="description" content="Explore the Holy Quran as an interactive 3D constellation connecting Pillars, 12 Prophets, core lessons, verified Arabic ayat, scholar tafsir summaries, and offline RAG search." />
+  <meta name="theme-color" content="#120A24" />
+  <meta property="og:title" content="quoran-3d — 3D Interactive Quran Constellation" />
+  <meta property="og:description" content="Interactive 3D knowledge graph of the Quran with 12 Prophets, Arabic calligraphy, verified ayat, conservative tafsir summaries, and client-side offline RAG." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="docs/screenshot_preview.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="quoran-3d — 3D Interactive Quran Constellation" />
+  <meta name="twitter:description" content="Explore Pillars, 12 Prophets &amp; verified Quran passages in 3D space with offline EN/AR RAG search." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23120A24'/%3E%3Cpath d='M38 14a18 18 0 1 0 12 31 15 15 0 1 1-12-31z' fill='%23FDE68A'/%3E%3Ccircle cx='44' cy='21' r='2.8' fill='%23FDE68A'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,700&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet" />
@@ -11,43 +21,52 @@
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">
-      <span>Quran Knowledge Graph</span>
-      <span class="badge">3D SPACE</span>
+    <div class="topbar-head">
+      <div class="brand">
+        <span class="brand-title">Quran Knowledge Graph</span>
+        <span class="badge">3D SPACE</span>
+      </div>
+      <div class="head-actions">
+        <button id="langBtn" class="btn btn-gold" aria-label="Switch language">العربية</button>
+        <a class="btn" href="../index.html">Hub</a>
+      </div>
     </div>
     <div class="controls">
-      <input id="searchBox" type="search" placeholder="Search prophet, lesson, ayah..." />
+      <div class="search-wrap">
+        <input id="searchBox" type="search" placeholder="Search prophet, ayah..." aria-label="Search prophet, lesson, or ayah" autocomplete="off" />
+        <div id="searchResults" class="search-results" role="listbox" hidden></div>
+      </div>
       <button class="btn active" data-pillar="all">All</button>
       <button class="btn" data-pillar="p-prophets">Prophets</button>
+      <button class="btn" data-pillar="p-iman">Iman</button>
       <button class="btn" data-pillar="p-deeds">Deeds</button>
       <button class="btn" data-pillar="p-charity">Charity</button>
-      <button id="orbitBtn" class="btn active">Auto-Orbit</button>
-      <button id="langBtn" class="btn btn-gold">العربية</button>
-      <a class="btn" href="../index.html">Hub</a>
+      <button id="orbitBtn" class="btn active" aria-pressed="true">Auto-Orbit</button>
     </div>
   </header>
 
   <main class="layout">
-    <section class="space-stage" id="stage">
-      <canvas id="spaceCanvas"></canvas>
+    <section class="space-stage" id="stage" aria-label="3D Quran constellation canvas">
+      <canvas id="spaceCanvas" tabindex="0" aria-label="Interactive 3D knowledge graph. Drag to rotate, scroll or pinch to zoom, click a star to inspect."></canvas>
       <div class="hud">
-        <div class="hud-pill" style="display:flex; gap:6px; align-items:center;">
-          <button id="zoomOutBtn" class="btn" title="Zoom out">−</button>
-          <span id="zoomLabel" style="min-width:44px; text-align:center; color:#F3E8FF; font-weight:700;">105%</span>
-          <button id="zoomInBtn" class="btn" title="Zoom in">+</button>
-          <button id="zoomResetBtn" class="btn" title="Reset view">Reset</button>
+        <div class="hud-pill zoom-pill">
+          <button id="zoomOutBtn" class="btn hud-btn" title="Zoom out" aria-label="Zoom out">−</button>
+          <span id="zoomLabel" class="zoom-label" aria-live="polite">100%</span>
+          <button id="zoomInBtn" class="btn hud-btn" title="Zoom in" aria-label="Zoom in">+</button>
+          <button id="zoomResetBtn" class="btn hud-btn" title="Reset view" aria-label="Reset view">Reset</button>
         </div>
-        <div class="hud-pill" style="display:flex; gap:10px; align-items:center;">
-          <span style="color:#FDE047;">● Quran</span>
-          <span style="color:#38BDF8;">● Pillars</span>
-          <span style="color:#C084FC;">● 12 Prophets &amp; Lessons</span>
-          <span style="color:#F472B6;">● Passages</span>
+        <div class="hud-pill legend-pill" aria-label="Node color legend">
+          <span><i class="dot" style="background:#FDE047;"></i> Quran</span>
+          <span><i class="dot" style="background:#38BDF8;"></i> Pillars</span>
+          <span><i class="dot" style="background:#C084FC;"></i> 12 Prophets &amp; Lessons</span>
+          <span><i class="dot" style="background:#F472B6;"></i> Passages</span>
         </div>
       </div>
     </section>
-    <aside id="drawer" class="drawer"></aside>
+    <aside id="drawer" class="drawer" aria-live="polite"></aside>
   </main>
-  <footer dir="rtl" style="position:fixed; bottom:0; left:0; right:0; z-index:25; text-align:center; padding:5px 12px; background:rgba(12,10,30,0.86); border-top:1px solid rgba(192,132,252,0.3); font-family:'Amiri','Geeza Pro',serif; font-size:14px; color:#FDE68A;">
+
+  <footer class="dedication-footer" dir="rtl">
     هذا العمل صدقة جارية على روح والدي محمد وملاكي الصغير عمر 🤲
   </footer>
 
