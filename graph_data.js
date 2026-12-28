@@ -1,6 +1,6 @@
-// quoran-3d knowledge graph data — generated/verified JSON (keep it strict JSON after the '=').
-// Levels: 0 = Root, 1 = Pillars, 2 = Topics (12 Prophets + Core Lessons), 3 = Passages.
-// Passage Arabic + translation are verified by verify_quran_text.py against AlQuran Cloud.
+// quoran-3d v2.0 knowledge graph — ALL 25 Prophets named in the Quran + verified anchor passages.
+// Full Quran (114 surahs, 6,236 ayat) lives in data/surahs_index.json + data/surahs/001.json..114.json.
+// Verified offline against data/surahs/XXX.json via verify_quran_text.py.
 window.QURAN_GRAPH = {
  "nodes": [
   {
@@ -10,8 +10,8 @@ window.QURAN_GRAPH = {
    "col": 0.5,
    "title_en": "The Holy Quran",
    "title_ar": "القرآن الكريم",
-   "sub_en": "12 Prophets • Pillars • Exact Passages",
-   "sub_ar": "١٢ نبياً • المحاور • الآيات الكريمة"
+   "sub_en": "25 Prophets • 114 Surahs • 6,236 Ayat",
+   "sub_ar": "٢٥ نبياً • ١١٤ سورة • ٦٢٣٦ آية"
   },
   {
    "id": "p-prophets",
@@ -19,10 +19,10 @@ window.QURAN_GRAPH = {
    "type": "pillar",
    "col": 0.16,
    "color": "#C084FC",
-   "title_en": "Prophets (12)",
-   "title_ar": "الأنبياء والرسل",
-   "sub_en": "Guidance & courage",
-   "sub_ar": "القدوة والهداية"
+   "title_en": "Prophets (25)",
+   "title_ar": "الأنبياء والرسل (٢٥)",
+   "sub_en": "All 25 Prophets named in the Quran",
+   "sub_ar": "جميع الأنبياء المذكورين في القرآن"
   },
   {
    "id": "p-iman",
@@ -58,136 +58,304 @@ window.QURAN_GRAPH = {
    "sub_ar": "العطاء والصبر"
   },
   {
+   "id": "t-adam",
+   "level": 2,
+   "type": "topic",
+   "isProphet": true,
+   "col": 0.02,
+   "title_en": "Adam (AS)",
+   "title_ar": "آدم عليه السلام",
+   "sub_en": "Repentance & new beginnings",
+   "sub_ar": "التوبة وبداية الإنسان",
+   "prophetOrder": 1
+  },
+  {
+   "id": "t-idris",
+   "level": 2,
+   "type": "topic",
+   "isProphet": true,
+   "col": 0.06,
+   "title_en": "Idris (AS)",
+   "title_ar": "إدريس عليه السلام",
+   "sub_en": "Truthfulness & elevation",
+   "sub_ar": "الصدق والرفعة",
+   "prophetOrder": 2
+  },
+  {
    "id": "t-nuh",
    "level": 2,
    "type": "topic",
    "isProphet": true,
-   "col": 0.04,
+   "col": 0.1,
    "title_en": "Nuh (AS)",
    "title_ar": "نوح عليه السلام",
    "sub_en": "Persistence & du'a",
-   "sub_ar": "الصبر والدعوة"
+   "sub_ar": "الصبر والدعوة",
+   "prophetOrder": 3
+  },
+  {
+   "id": "t-hud",
+   "level": 2,
+   "type": "topic",
+   "isProphet": true,
+   "col": 0.14,
+   "title_en": "Hud (AS)",
+   "title_ar": "هود عليه السلام",
+   "sub_en": "Reliance upon Allah",
+   "sub_ar": "التوكل على الله",
+   "prophetOrder": 4
+  },
+  {
+   "id": "t-salih",
+   "level": 2,
+   "type": "topic",
+   "isProphet": true,
+   "col": 0.18,
+   "title_en": "Salih (AS)",
+   "title_ar": "صالح عليه السلام",
+   "sub_en": "Gratitude & fairness",
+   "sub_ar": "الدعوة إلى التوحيد",
+   "prophetOrder": 5
   },
   {
    "id": "t-ibrahim",
    "level": 2,
    "type": "topic",
    "isProphet": true,
-   "col": 0.11,
+   "col": 0.22,
    "title_en": "Ibrahim (AS)",
    "title_ar": "إبراهيم عليه السلام",
    "sub_en": "Faith & sincerity",
-   "sub_ar": "التوحيد والتسليم"
+   "sub_ar": "التوحيد والتسليم",
+   "prophetOrder": 6
+  },
+  {
+   "id": "t-lut",
+   "level": 2,
+   "type": "topic",
+   "isProphet": true,
+   "col": 0.26,
+   "title_en": "Lut (AS)",
+   "title_ar": "لوط عليه السلام",
+   "sub_en": "Purity & courage",
+   "sub_ar": "العفة والثبات",
+   "prophetOrder": 7
   },
   {
    "id": "t-ismail",
    "level": 2,
    "type": "topic",
    "isProphet": true,
-   "col": 0.18,
+   "col": 0.3,
    "title_en": "Ismail (AS)",
    "title_ar": "إسماعيل عليه السلام",
    "sub_en": "Promise & patience",
-   "sub_ar": "الصدق والوفاء"
+   "sub_ar": "الصدق والوفاء",
+   "prophetOrder": 8
+  },
+  {
+   "id": "t-ishaq",
+   "level": 2,
+   "type": "topic",
+   "isProphet": true,
+   "col": 0.34,
+   "title_en": "Ishaq (AS)",
+   "title_ar": "إسحاق عليه السلام",
+   "sub_en": "Blessed lineage",
+   "sub_ar": "نبوة مباركة",
+   "prophetOrder": 9
+  },
+  {
+   "id": "t-yaqub",
+   "level": 2,
+   "type": "topic",
+   "isProphet": true,
+   "col": 0.38,
+   "title_en": "Yaqub (AS)",
+   "title_ar": "يعقوب عليه السلام",
+   "sub_en": "Beautiful patience",
+   "sub_ar": "الصبر الجميل",
+   "prophetOrder": 10
   },
   {
    "id": "t-yusuf",
    "level": 2,
    "type": "topic",
    "isProphet": true,
-   "col": 0.25,
+   "col": 0.42,
    "title_en": "Yusuf (AS)",
    "title_ar": "يوسف عليه السلام",
    "sub_en": "Forgiveness",
-   "sub_ar": "العفو والإحسان"
+   "sub_ar": "العفو والإحسان",
+   "prophetOrder": 11
   },
   {
    "id": "t-ayyub",
    "level": 2,
    "type": "topic",
    "isProphet": true,
-   "col": 0.32,
+   "col": 0.46,
    "title_en": "Ayyub (AS)",
    "title_ar": "أيوب عليه السلام",
    "sub_en": "Sabr in illness",
-   "sub_ar": "الصبر الجميل"
+   "sub_ar": "الصبر الجميل",
+   "prophetOrder": 12
+  },
+  {
+   "id": "t-shuayb",
+   "level": 2,
+   "type": "topic",
+   "isProphet": true,
+   "col": 0.5,
+   "title_en": "Shu'ayb (AS)",
+   "title_ar": "شعيب عليه السلام",
+   "sub_en": "Honest trade & justice",
+   "sub_ar": "العدل والأمانة",
+   "prophetOrder": 13
   },
   {
    "id": "t-musa",
    "level": 2,
    "type": "topic",
    "isProphet": true,
-   "col": 0.39,
+   "col": 0.54,
    "title_en": "Musa (AS)",
    "title_ar": "موسى عليه السلام",
    "sub_en": "Trust & courage",
-   "sub_ar": "الشجاعة والتوكل"
+   "sub_ar": "الشجاعة والتوكل",
+   "prophetOrder": 14
+  },
+  {
+   "id": "t-harun",
+   "level": 2,
+   "type": "topic",
+   "isProphet": true,
+   "col": 0.58,
+   "title_en": "Harun (AS)",
+   "title_ar": "هارون عليه السلام",
+   "sub_en": "Brotherhood & support",
+   "sub_ar": "الأخوة والعون",
+   "prophetOrder": 15
+  },
+  {
+   "id": "t-dhulkifl",
+   "level": 2,
+   "type": "topic",
+   "isProphet": true,
+   "col": 0.62,
+   "title_en": "Dhul-Kifl (AS)",
+   "title_ar": "ذو الكفل عليه السلام",
+   "sub_en": "Steadfast patience",
+   "sub_ar": "الصبر والوفاء",
+   "prophetOrder": 16
   },
   {
    "id": "t-dawud",
    "level": 2,
    "type": "topic",
    "isProphet": true,
-   "col": 0.46,
+   "col": 0.66,
    "title_en": "Dawud (AS)",
    "title_ar": "داود عليه السلام",
    "sub_en": "Gratitude & justice",
-   "sub_ar": "العدل والذكر"
+   "sub_ar": "العدل والذكر",
+   "prophetOrder": 17
   },
   {
    "id": "t-sulaiman",
    "level": 2,
    "type": "topic",
    "isProphet": true,
-   "col": 0.53,
+   "col": 0.7,
    "title_en": "Sulaiman (AS)",
    "title_ar": "سليمان عليه السلام",
    "sub_en": "Thankful leadership",
-   "sub_ar": "الشكر مع الملك"
+   "sub_ar": "الشكر مع الملك",
+   "prophetOrder": 18
+  },
+  {
+   "id": "t-ilyas",
+   "level": 2,
+   "type": "topic",
+   "isProphet": true,
+   "col": 0.74,
+   "title_en": "Ilyas (AS)",
+   "title_ar": "إلياس عليه السلام",
+   "sub_en": "Standing for Tawhid",
+   "sub_ar": "الثبات على التوحيد",
+   "prophetOrder": 19
+  },
+  {
+   "id": "t-alyasa",
+   "level": 2,
+   "type": "topic",
+   "isProphet": true,
+   "col": 0.78,
+   "title_en": "Al-Yasa (AS)",
+   "title_ar": "اليسع عليه السلام",
+   "sub_en": "Continuing goodness",
+   "sub_ar": "من الأخيار",
+   "prophetOrder": 20
   },
   {
    "id": "t-yunus",
    "level": 2,
    "type": "topic",
    "isProphet": true,
-   "col": 0.6,
+   "col": 0.82,
    "title_en": "Yunus (AS)",
    "title_ar": "يونس عليه السلام",
    "sub_en": "Hope in darkness",
-   "sub_ar": "التسبيح والفرج"
+   "sub_ar": "التسبيح والفرج",
+   "prophetOrder": 21
   },
   {
    "id": "t-zakariya",
    "level": 2,
    "type": "topic",
    "isProphet": true,
-   "col": 0.67,
+   "col": 0.86,
    "title_en": "Zakariya (AS)",
    "title_ar": "زكريا عليه السلام",
    "sub_en": "Never lose hope",
-   "sub_ar": "حسن الظن بالله"
+   "sub_ar": "حسن الظن بالله",
+   "prophetOrder": 22
+  },
+  {
+   "id": "t-yahya",
+   "level": 2,
+   "type": "topic",
+   "isProphet": true,
+   "col": 0.9,
+   "title_en": "Yahya (AS)",
+   "title_ar": "يحيى عليه السلام",
+   "sub_en": "Gentleness & wisdom",
+   "sub_ar": "الحنان والزكاة",
+   "prophetOrder": 23
   },
   {
    "id": "t-isa",
    "level": 2,
    "type": "topic",
    "isProphet": true,
-   "col": 0.74,
+   "col": 0.94,
    "title_en": "Isa (AS)",
    "title_ar": "عيسى عليه السلام",
    "sub_en": "Mercy & kindness",
-   "sub_ar": "الرحمة وبر الأم"
+   "sub_ar": "الرحمة وبر الأم",
+   "prophetOrder": 24
   },
   {
    "id": "t-muhammad",
    "level": 2,
    "type": "topic",
    "isProphet": true,
-   "col": 0.81,
+   "col": 0.98,
    "title_en": "Muhammad (ﷺ)",
    "title_ar": "محمد ﷺ",
    "sub_en": "Mercy to all worlds",
-   "sub_ar": "رحمة للعالمين"
+   "sub_ar": "رحمة للعالمين",
+   "prophetOrder": 25
   },
   {
    "id": "t-luqman",
@@ -223,7 +391,7 @@ window.QURAN_GRAPH = {
    "id": "v-11-41",
    "level": 3,
    "type": "passage",
-   "col": 0.04,
+   "col": 0.0179,
    "ref": "Hud 11:41",
    "title_en": "Board in the Name of Allah",
    "title_ar": "اركبوا فيها بسم الله",
@@ -249,7 +417,7 @@ window.QURAN_GRAPH = {
    "id": "v-2-127",
    "level": 3,
    "type": "passage",
-   "col": 0.11,
+   "col": 0.0536,
    "ref": "Al-Baqarah 2:127",
    "title_en": "Building the Ka'bah",
    "title_ar": "بناء الكعبة المشرفة",
@@ -275,7 +443,7 @@ window.QURAN_GRAPH = {
    "id": "v-19-54",
    "level": 3,
    "type": "passage",
-   "col": 0.18,
+   "col": 0.0893,
    "ref": "Maryam 19:54",
    "title_en": "True to His Promise",
    "title_ar": "صادق الوعد",
@@ -301,7 +469,7 @@ window.QURAN_GRAPH = {
    "id": "v-12-92",
    "level": 3,
    "type": "passage",
-   "col": 0.25,
+   "col": 0.125,
    "ref": "Yusuf 12:92",
    "title_en": "No Blame Today",
    "title_ar": "لا تثريب عليكم اليوم",
@@ -327,7 +495,7 @@ window.QURAN_GRAPH = {
    "id": "v-21-83",
    "level": 3,
    "type": "passage",
-   "col": 0.32,
+   "col": 0.1607,
    "ref": "Al-Anbiya 21:83",
    "title_en": "Most Merciful of the Merciful",
    "title_ar": "أرحم الراحمين",
@@ -353,7 +521,7 @@ window.QURAN_GRAPH = {
    "id": "v-26-62",
    "level": 3,
    "type": "passage",
-   "col": 0.39,
+   "col": 0.1964,
    "ref": "Ash-Shu'ara 26:62",
    "title_en": "My Lord Is With Me",
    "title_ar": "كلا إن معي ربي",
@@ -379,7 +547,7 @@ window.QURAN_GRAPH = {
    "id": "v-34-13",
    "level": 3,
    "type": "passage",
-   "col": 0.46,
+   "col": 0.2321,
    "ref": "Saba 34:13",
    "title_en": "Work in Gratitude",
    "title_ar": "اعملوا آل داود شكراً",
@@ -405,7 +573,7 @@ window.QURAN_GRAPH = {
    "id": "v-27-19",
    "level": 3,
    "type": "passage",
-   "col": 0.53,
+   "col": 0.2679,
    "ref": "An-Naml 27:19",
    "title_en": "The Smiling King",
    "title_ar": "فتبسم ضاحكاً من قولها",
@@ -431,7 +599,7 @@ window.QURAN_GRAPH = {
    "id": "v-21-87",
    "level": 3,
    "type": "passage",
-   "col": 0.6,
+   "col": 0.3036,
    "ref": "Al-Anbiya 21:87",
    "title_en": "Light in the Darkness",
    "title_ar": "لا إله إلا أنت سبحانك",
@@ -457,7 +625,7 @@ window.QURAN_GRAPH = {
    "id": "v-19-4",
    "level": 3,
    "type": "passage",
-   "col": 0.67,
+   "col": 0.3393,
    "ref": "Maryam 19:4",
    "title_en": "Never Disappointed in Du'a",
    "title_ar": "ولم أكن بدعائك رب شقيا",
@@ -483,7 +651,7 @@ window.QURAN_GRAPH = {
    "id": "v-19-32",
    "level": 3,
    "type": "passage",
-   "col": 0.74,
+   "col": 0.375,
    "ref": "Maryam 19:32",
    "title_en": "Dutiful to My Mother",
    "title_ar": "وبراً بوالدتي",
@@ -509,7 +677,7 @@ window.QURAN_GRAPH = {
    "id": "v-21-107",
    "level": 3,
    "type": "passage",
-   "col": 0.81,
+   "col": 0.4107,
    "ref": "Al-Anbiya 21:107",
    "title_en": "Mercy to the Worlds",
    "title_ar": "رحمة للعالمين",
@@ -535,7 +703,7 @@ window.QURAN_GRAPH = {
    "id": "v-31-17",
    "level": 3,
    "type": "passage",
-   "col": 0.87,
+   "col": 0.4464,
    "ref": "Luqman 31:17",
    "title_en": "Wisdom to a Child",
    "title_ar": "يا بني أقم الصلاة",
@@ -561,7 +729,7 @@ window.QURAN_GRAPH = {
    "id": "v-17-23",
    "level": 3,
    "type": "passage",
-   "col": 0.92,
+   "col": 0.4821,
    "ref": "Al-Isra 17:23",
    "title_en": "Speak Gently to Parents",
    "title_ar": "وبالوالدين إحسانا",
@@ -587,7 +755,7 @@ window.QURAN_GRAPH = {
    "id": "v-2-261",
    "level": 3,
    "type": "passage",
-   "col": 0.97,
+   "col": 0.5179,
    "ref": "Al-Baqarah 2:261",
    "title_en": "One Grain → 700!",
    "title_ar": "سبع سنابل",
@@ -608,6 +776,344 @@ window.QURAN_GRAPH = {
    "highlight": "كَمَثَلِ حَبَّةٍ أَنْبَتَتْ سَبْعَ سَنَابِلَ فِي كُلِّ سُنْبُلَةٍ مِائَةُ حَبَّةٍ",
    "translation_src": "Saheeh International",
    "arabic_src": "Tanzil quran-simple via AlQuran Cloud"
+  },
+  {
+   "id": "v-2-37",
+   "level": 3,
+   "type": "passage",
+   "col": 0.5536,
+   "surah": 2,
+   "ayah": 37,
+   "ref": "Al-Baqara 2:37",
+   "title_en": "Words of Repentance",
+   "title_ar": "كلمات التوبة",
+   "arabic": "فَتَلَقَّىٰ آدَمُ مِنْ رَبِّهِ كَلِمَاتٍ فَتَابَ عَلَيْهِ ۚ إِنَّهُ هُوَ التَّوَّابُ الرَّحِيمُ",
+   "highlight": "فَتَلَقَّىٰ آدَمُ مِنْ رَبِّهِ كَلِمَاتٍ فَتَابَ عَلَيْهِ ۚ إِنَّهُ هُوَ التَّوَّابُ الرَّحِيمُ",
+   "arabic_src": "Tanzil quran-simple via AlQuran Cloud",
+   "translation": "Then Adam received from his Lord [some] words, and He accepted his repentance. Indeed, it is He who is the Accepting of repentance, the Merciful.",
+   "translation_src": "Saheeh International",
+   "revelation": "Madinan surah",
+   "scholars": [
+    {
+     "name": "cf. Tafsir Ibn Kathir",
+     "note": "Allah Himself taught Adam words to ask forgiveness, showing that mercy always welcomes those who return."
+    }
+   ],
+   "history_en": "First human and prophet; honored by Allah and taught how to seek forgiveness humbly.",
+   "history_ar": "أول البشر وأول الأنبياء؛ علّمه الله كلمات التوبة فتاب عليه وفتح باب الرحمة للناس.",
+   "video_hook": "When Adam made a mistake, Allah didn't shut the door—He taught him how to ask for forgiveness!"
+  },
+  {
+   "id": "v-19-56",
+   "level": 3,
+   "type": "passage",
+   "col": 0.5893,
+   "surah": 19,
+   "ayah": 56,
+   "ref": "Maryam 19:56",
+   "title_en": "A Man of Truth",
+   "title_ar": "صديقاً نبياً",
+   "arabic": "وَاذْكُرْ فِي الْكِتَابِ إِدْرِيسَ ۚ إِنَّهُ كَانَ صِدِّيقًا نَبِيًّا",
+   "highlight": "وَاذْكُرْ فِي الْكِتَابِ إِدْرِيسَ ۚ إِنَّهُ كَانَ صِدِّيقًا نَبِيًّا",
+   "arabic_src": "Tanzil quran-simple via AlQuran Cloud",
+   "translation": "And mention in the Book, Idrees. Indeed, he was a man of truth and a prophet.",
+   "translation_src": "Saheeh International",
+   "revelation": "Makkan surah",
+   "scholars": [
+    {
+     "name": "cf. Tafsir Ibn Kathir",
+     "note": "Being known as 'siddiq' (deeply truthful) highlights sincerity in speech and action."
+    }
+   ],
+   "history_en": "Praised in Surah Maryam (19:56–57) for truthfulness and being raised to a high station.",
+   "history_ar": "أثنى الله عليه في سورة مريم بالصدق والنبوة ورفع مكانته.",
+   "video_hook": "One word describes Prophet Idris in the Quran: deeply truthful!"
+  },
+  {
+   "id": "v-11-56",
+   "level": 3,
+   "type": "passage",
+   "col": 0.625,
+   "surah": 11,
+   "ayah": 56,
+   "ref": "Hud 11:56",
+   "title_en": "Complete Trust in Allah",
+   "title_ar": "توكلت على الله",
+   "arabic": "إِنِّي تَوَكَّلْتُ عَلَى اللَّهِ رَبِّي وَرَبِّكُمْ ۚ مَا مِنْ دَابَّةٍ إِلَّا هُوَ آخِذٌ بِنَاصِيَتِهَا ۚ إِنَّ رَبِّي عَلَىٰ صِرَاطٍ مُسْتَقِيمٍ",
+   "highlight": "إِنِّي تَوَكَّلْتُ عَلَى اللَّهِ رَبِّي وَرَبِّكُمْ ۚ مَا مِنْ دَابَّةٍ إِلَّا هُوَ آخِذٌ بِنَاصِيَتِهَا ۚ إِنَّ رَبِّي عَلَىٰ صِرَاطٍ مُسْتَقِيمٍ",
+   "arabic_src": "Tanzil quran-simple via AlQuran Cloud",
+   "translation": "Indeed, I have relied upon Allah, my Lord and your Lord. There is no creature but that He holds its forelock. Indeed, my Lord is on a path [that is] straight.\"",
+   "translation_src": "Saheeh International",
+   "revelation": "Makkan surah",
+   "scholars": [
+    {
+     "name": "cf. Tafsir as-Sa'di",
+     "note": "Even when standing alone against a proud nation ('Ad), Hud relied calmly on Allah's wisdom and justice."
+    }
+   ],
+   "history_en": "Sent to the powerful people of 'Ad to call them to tawhid and humility.",
+   "history_ar": "أُرسل إلى قوم عاد الأقوياء ليدعوهم إلى التوحيد والتواضع لله.",
+   "video_hook": "He stood alone against a whole city of giants—with one unshakable shield: Tawakkul!"
+  },
+  {
+   "id": "v-7-73",
+   "level": 3,
+   "type": "passage",
+   "col": 0.6607,
+   "surah": 7,
+   "ayah": 73,
+   "ref": "Al-A'raaf 7:73",
+   "title_en": "Clear Proof to Thamud",
+   "title_ar": "إلى ثمود",
+   "arabic": "وَإِلَىٰ ثَمُودَ أَخَاهُمْ صَالِحًا ۗ قَالَ يَا قَوْمِ اعْبُدُوا اللَّهَ مَا لَكُمْ مِنْ إِلَٰهٍ غَيْرُهُ ۖ قَدْ جَاءَتْكُمْ بَيِّنَةٌ مِنْ رَبِّكُمْ ۖ هَٰذِهِ نَاقَةُ اللَّهِ لَكُمْ آيَةً ۖ فَذَرُوهَا تَأْكُلْ فِي أَرْضِ اللَّهِ ۖ وَلَا تَمَسُّوهَا بِسُوءٍ فَيَأْخُذَكُمْ عَذَابٌ أَلِيمٌ",
+   "highlight": "وَإِلَىٰ ثَمُودَ أَخَاهُمْ صَالِحًا ۗ قَالَ يَا قَوْمِ اعْبُدُوا اللَّهَ مَا لَكُمْ مِنْ إِلَٰهٍ غَيْرُهُ ۖ قَدْ جَاءَتْكُمْ بَيِّنَةٌ مِنْ رَبِّكُمْ ۖ هَٰذِهِ نَاقَةُ اللَّهِ لَكُمْ آيَةً ۖ فَذَرُوهَا تَأْكُلْ فِي أَرْضِ اللَّهِ ۖ وَلَا تَمَسُّوهَا بِسُوءٍ فَيَأْخُذَكُمْ عَذَابٌ أَلِيمٌ",
+   "arabic_src": "Tanzil quran-simple via AlQuran Cloud",
+   "translation": "And to the Thamud [We sent] their brother Salih. He said, \"O my people, worship Allah; you have no deity other than Him. There has come to you clear evidence from your Lord. This is the she-camel of Allah [sent] to you as a sign. So leave her to eat within Allah 's land and do not touch her with harm, lest there seize you a painful punishment.",
+   "translation_src": "Saheeh International",
+   "revelation": "Makkan surah",
+   "scholars": [
+    {
+     "name": "cf. Tafsir Ibn Kathir",
+     "note": "Salih called Thamud to worship Allah alone and treat His blessings—including the she-camel—with care."
+    }
+   ],
+   "history_en": "Sent to the stone-carving people of Thamud with the miraculous she-camel as a test of obedience.",
+   "history_ar": "أُرسل إلى قوم ثمود الذين ينحتون الجبال بيوتاً، وكانت الناقة آية واضحة على صدقه.",
+   "video_hook": "A people who carved houses in mountains—and a gentle sign that tested their hearts!"
+  },
+  {
+   "id": "v-26-169",
+   "level": 3,
+   "type": "passage",
+   "col": 0.6964,
+   "surah": 26,
+   "ayah": 169,
+   "ref": "Ash-Shu'araa 26:169",
+   "title_en": "Prayer for Safety",
+   "title_ar": "رب نجني وأهلي",
+   "arabic": "رَبِّ نَجِّنِي وَأَهْلِي مِمَّا يَعْمَلُونَ",
+   "highlight": "رَبِّ نَجِّنِي وَأَهْلِي مِمَّا يَعْمَلُونَ",
+   "arabic_src": "Tanzil quran-simple via AlQuran Cloud",
+   "translation": "My Lord, save me and my family from [the consequence of] what they do.\"",
+   "translation_src": "Saheeh International",
+   "revelation": "Makkan surah",
+   "scholars": [
+    {
+     "name": "cf. Tafsir as-Sa'di",
+     "note": "When surrounded by corruption, Lut kept preaching with patience and turned to Allah for protection."
+    }
+   ],
+   "history_en": "Nephew of Ibrahim (AS) who called his people toward goodness, dignity, and moral purity.",
+   "history_ar": "دعا قومه إلى العفة والطهارة والاستقامة والتجأ إلى الله في الشدة.",
+   "video_hook": "When everyone around him went the wrong way, Prophet Lut stood firm and prayed for safety!"
+  },
+  {
+   "id": "v-37-112",
+   "level": 3,
+   "type": "passage",
+   "col": 0.7321,
+   "surah": 37,
+   "ayah": 112,
+   "ref": "As-Saaffaat 37:112",
+   "title_en": "Glad Tidings of Ishaq",
+   "title_ar": "وبشرناه بإسحاق",
+   "arabic": "وَبَشَّرْنَاهُ بِإِسْحَاقَ نَبِيًّا مِنَ الصَّالِحِينَ",
+   "highlight": "وَبَشَّرْنَاهُ بِإِسْحَاقَ نَبِيًّا مِنَ الصَّالِحِينَ",
+   "arabic_src": "Tanzil quran-simple via AlQuran Cloud",
+   "translation": "And We gave him good tidings of Isaac, a prophet from among the righteous.",
+   "translation_src": "Saheeh International",
+   "revelation": "Makkan surah",
+   "scholars": [
+    {
+     "name": "cf. Tafsir Ibn Kathir",
+     "note": "Allah blessed Ibrahim (AS) with Ishaq—a prophet among the righteous whose line carried guidance forward."
+    }
+   ],
+   "history_en": "Son of Ibrahim and Sarah, father of Yaqub (AS), honored across the Quran as a righteous prophet.",
+   "history_ar": "ابن إبراهيم وسارة عليهما السلام ووالد يعقوب، بشّر الله به نبياً من الصالحين.",
+   "video_hook": "A joyful promise to an elderly couple: a righteous son who became a prophet!"
+  },
+  {
+   "id": "v-12-86",
+   "level": 3,
+   "type": "passage",
+   "col": 0.7679,
+   "surah": 12,
+   "ayah": 86,
+   "ref": "Yusuf 12:86",
+   "title_en": "Grief Shared With Allah",
+   "title_ar": "أشكو بثي وحزني إلى الله",
+   "arabic": "قَالَ إِنَّمَا أَشْكُو بَثِّي وَحُزْنِي إِلَى اللَّهِ وَأَعْلَمُ مِنَ اللَّهِ مَا لَا تَعْلَمُونَ",
+   "highlight": "قَالَ إِنَّمَا أَشْكُو بَثِّي وَحُزْنِي إِلَى اللَّهِ وَأَعْلَمُ مِنَ اللَّهِ مَا لَا تَعْلَمُونَ",
+   "arabic_src": "Tanzil quran-simple via AlQuran Cloud",
+   "translation": "He said, \"I only complain of my suffering and my grief to Allah, and I know from Allah that which you do not know.",
+   "translation_src": "Saheeh International",
+   "revelation": "Makkan surah",
+   "scholars": [
+    {
+     "name": "cf. Tafsir as-Sa'di",
+     "note": "Beautiful patience (Sabr Jamil) doesn't mean hiding tears—it means taking your sorrow straight to Allah with hope."
+    }
+   ],
+   "history_en": "Father of Yusuf (AS), remembered for decades of tender hope and steadfast trust.",
+   "history_ar": "والد يوسف عليه السلام، قدوة خالدة في الصبر الجميل وحسن الظن بالله.",
+   "video_hook": "He cried for years missing his son—yet never lost hope in Allah for a single day!"
+  },
+  {
+   "id": "v-11-88",
+   "level": 3,
+   "type": "passage",
+   "col": 0.8036,
+   "surah": 11,
+   "ayah": 88,
+   "ref": "Hud 11:88",
+   "title_en": "Reform & Reliance",
+   "title_ar": "وما توفيقي إلا بالله",
+   "arabic": "قَالَ يَا قَوْمِ أَرَأَيْتُمْ إِنْ كُنْتُ عَلَىٰ بَيِّنَةٍ مِنْ رَبِّي وَرَزَقَنِي مِنْهُ رِزْقًا حَسَنًا ۚ وَمَا أُرِيدُ أَنْ أُخَالِفَكُمْ إِلَىٰ مَا أَنْهَاكُمْ عَنْهُ ۚ إِنْ أُرِيدُ إِلَّا الْإِصْلَاحَ مَا اسْتَطَعْتُ ۚ وَمَا تَوْفِيقِي إِلَّا بِاللَّهِ ۚ عَلَيْهِ تَوَكَّلْتُ وَإِلَيْهِ أُنِيبُ",
+   "highlight": "قَالَ يَا قَوْمِ أَرَأَيْتُمْ إِنْ كُنْتُ عَلَىٰ بَيِّنَةٍ مِنْ رَبِّي وَرَزَقَنِي مِنْهُ رِزْقًا حَسَنًا ۚ وَمَا أُرِيدُ أَنْ أُخَالِفَكُمْ إِلَىٰ مَا أَنْهَاكُمْ عَنْهُ ۚ إِنْ أُرِيدُ إِلَّا الْإِصْلَاحَ مَا اسْتَطَعْتُ ۚ وَمَا تَوْفِيقِي إِلَّا بِاللَّهِ ۚ عَلَيْهِ تَوَكَّلْتُ وَإِلَيْهِ أُنِيبُ",
+   "arabic_src": "Tanzil quran-simple via AlQuran Cloud",
+   "translation": "He said, \"O my people, have you considered: if I am upon clear evidence from my Lord and He has provided me with a good provision from Him...? And I do not intend to differ from you in that which I have forbidden you; I only intend reform as much as I am able. And my success is not but through Allah. Upon him I have relied, and to Him I return.",
+   "translation_src": "Saheeh International",
+   "revelation": "Makkan surah",
+   "scholars": [
+    {
+     "name": "cf. Tafsir as-Sa'di",
+     "note": "Every sincere effort for fairness depends first and last on tawfiq (help and success) from Allah."
+    }
+   ],
+   "history_en": "Sent to Madyan to establish honest weights, fair business, and compassion in the marketplace.",
+   "history_ar": "أُرسل إلى أهل مدين لإقامة العدل في الكيل والميزان والصدق في المعاملات.",
+   "video_hook": "Before fixing the market, Prophet Shu'ayb taught the secret word of success: Tawfiq!"
+  },
+  {
+   "id": "v-19-53",
+   "level": 3,
+   "type": "passage",
+   "col": 0.8393,
+   "surah": 19,
+   "ayah": 53,
+   "ref": "Maryam 19:53",
+   "title_en": "A Brother as a Prophet",
+   "title_ar": "أخاه هارون نبياً",
+   "arabic": "وَوَهَبْنَا لَهُ مِنْ رَحْمَتِنَا أَخَاهُ هَارُونَ نَبِيًّا",
+   "highlight": "وَوَهَبْنَا لَهُ مِنْ رَحْمَتِنَا أَخَاهُ هَارُونَ نَبِيًّا",
+   "arabic_src": "Tanzil quran-simple via AlQuran Cloud",
+   "translation": "And We gave him out of Our mercy his brother Aaron as a prophet.",
+   "translation_src": "Saheeh International",
+   "revelation": "Makkan surah",
+   "scholars": [
+    {
+     "name": "cf. Tafsir Ibn Kathir",
+     "note": "Musa prayed for his brother to share the mission, and Allah answered—showing the power of loving teamwork."
+    }
+   ],
+   "history_en": "Older brother of Musa (AS), gifted with clear, gentle speech to support the prophetic mission.",
+   "history_ar": "أخو موسى عليه السلام، وهبه الله النبوة عوناً لأخيه بفصاحته ورفقه.",
+   "video_hook": "Even a mighty prophet asked Allah for one helper: his own brother!"
+  },
+  {
+   "id": "v-21-85",
+   "level": 3,
+   "type": "passage",
+   "col": 0.875,
+   "surah": 21,
+   "ayah": 85,
+   "ref": "Al-Anbiyaa 21:85",
+   "title_en": "Among the Patient",
+   "title_ar": "كل من الصابرين",
+   "arabic": "وَإِسْمَاعِيلَ وَإِدْرِيسَ وَذَا الْكِفْلِ ۖ كُلٌّ مِنَ الصَّابِرِينَ",
+   "highlight": "وَإِسْمَاعِيلَ وَإِدْرِيسَ وَذَا الْكِفْلِ ۖ كُلٌّ مِنَ الصَّابِرِينَ",
+   "arabic_src": "Tanzil quran-simple via AlQuran Cloud",
+   "translation": "And [mention] Ishmael and Idrees and Dhul-Kifl; all were of the patient.",
+   "translation_src": "Saheeh International",
+   "revelation": "Makkan surah",
+   "scholars": [
+    {
+     "name": "cf. Tafsir Ibn Kathir",
+     "note": "Grouped directly with Ismail and Idris as models of patience and keeping responsibility."
+    }
+   ],
+   "history_en": "Honored in Surah Al-Anbiya and Surah Sad among the patient and righteous prophets.",
+   "history_ar": "ذُكر في القرآن مع إسماعيل وإدريس عليهما السلام من الصابرين والأخيار.",
+   "video_hook": "One golden badge unites Dhul-Kifl, Ismail, and Idris in the Quran: patience!"
+  },
+  {
+   "id": "v-37-130",
+   "level": 3,
+   "type": "passage",
+   "col": 0.9107,
+   "surah": 37,
+   "ayah": 130,
+   "ref": "As-Saaffaat 37:130",
+   "title_en": "Peace Upon Ilyas",
+   "title_ar": "سلام على إل ياسين",
+   "arabic": "سَلَامٌ عَلَىٰ إِلْ يَاسِينَ",
+   "highlight": "سَلَامٌ عَلَىٰ إِلْ يَاسِينَ",
+   "arabic_src": "Tanzil quran-simple via AlQuran Cloud",
+   "translation": "\"Peace upon Elias.\"",
+   "translation_src": "Saheeh International",
+   "revelation": "Makkan surah",
+   "scholars": [
+    {
+     "name": "cf. Tafsir as-Sa'di",
+     "note": "After calling his people back from false idols, Allah honored Ilyas with lasting peace and praise."
+    }
+   ],
+   "history_en": "A devoted messenger remembered in Surah As-Saffat for unwavering devotion to the One God.",
+   "history_ar": "نبي كريم دعا قومه إلى عبادة الله وحده فخلّد الله ذكره بالسلام.",
+   "video_hook": "He never bowed to false idols—and Allah answered with eternal peace upon his name!"
+  },
+  {
+   "id": "v-38-48",
+   "level": 3,
+   "type": "passage",
+   "col": 0.9464,
+   "surah": 38,
+   "ayah": 48,
+   "ref": "Saad 38:48",
+   "title_en": "Among the Best",
+   "title_ar": "وكل من الأخيار",
+   "arabic": "وَاذْكُرْ إِسْمَاعِيلَ وَالْيَسَعَ وَذَا الْكِفْلِ ۖ وَكُلٌّ مِنَ الْأَخْيَارِ",
+   "highlight": "وَاذْكُرْ إِسْمَاعِيلَ وَالْيَسَعَ وَذَا الْكِفْلِ ۖ وَكُلٌّ مِنَ الْأَخْيَارِ",
+   "arabic_src": "Tanzil quran-simple via AlQuran Cloud",
+   "translation": "And remember Ishmael, Elisha and Dhul-Kifl, and all are among the outstanding.",
+   "translation_src": "Saheeh International",
+   "revelation": "Makkan surah",
+   "scholars": [
+    {
+     "name": "cf. Tafsir Ibn Kathir",
+     "note": "Listed alongside Ismail and Dhul-Kifl as 'among the best'—quiet faithfulness remembered forever."
+    }
+   ],
+   "history_en": "Honored in Surah Al-An'am and Surah Sad for continuing prophetic guidance with integrity.",
+   "history_ar": "ذكره الله في القرآن من الأخيار الذين حملوا رسالة الهداية بثبات.",
+   "video_hook": "You don't need a loud spotlight—Allah calls Al-Yasa 'among the very best'!"
+  },
+  {
+   "id": "v-19-13",
+   "level": 3,
+   "type": "passage",
+   "col": 0.9821,
+   "surah": 19,
+   "ayah": 13,
+   "ref": "Maryam 19:13",
+   "title_en": "Affection & Purity",
+   "title_ar": "وحناناً من لدنا وزكاة",
+   "arabic": "وَحَنَانًا مِنْ لَدُنَّا وَزَكَاةً ۖ وَكَانَ تَقِيًّا",
+   "highlight": "وَحَنَانًا مِنْ لَدُنَّا وَزَكَاةً ۖ وَكَانَ تَقِيًّا",
+   "arabic_src": "Tanzil quran-simple via AlQuran Cloud",
+   "translation": "And affection from Us and purity, and he was fearing of Allah",
+   "translation_src": "Saheeh International",
+   "revelation": "Makkan surah",
+   "scholars": [
+    {
+     "name": "cf. Tafsir as-Sa'di",
+     "note": "Allah granted Yahya wisdom from childhood along with tenderness of heart, purity, and kindness to parents."
+    }
+   ],
+   "history_en": "Son of Prophet Zakariyya (AS), blessed as a child with compassion, humility, and taqwa.",
+   "history_ar": "ابن زكريا عليه السلام، آتاه الله الحكم صبياً وحناناً وطهارة وبراً بوالديه.",
+   "video_hook": "What makes a heart truly special? The Quran highlights Yahya's tenderness and purity!"
   }
  ],
  "edges": [
@@ -850,11 +1356,251 @@ window.QURAN_GRAPH = {
    "from": "v-31-17",
    "to": "v-17-23",
    "kind": "cross"
+  },
+  {
+   "from": "p-prophets",
+   "to": "t-adam",
+   "kind": "tree"
+  },
+  {
+   "from": "p-iman",
+   "to": "t-adam",
+   "kind": "cross"
+  },
+  {
+   "from": "t-adam",
+   "to": "v-2-37",
+   "kind": "tree"
+  },
+  {
+   "from": "p-prophets",
+   "to": "t-idris",
+   "kind": "tree"
+  },
+  {
+   "from": "p-deeds",
+   "to": "t-idris",
+   "kind": "cross"
+  },
+  {
+   "from": "t-idris",
+   "to": "v-19-56",
+   "kind": "tree"
+  },
+  {
+   "from": "p-prophets",
+   "to": "t-hud",
+   "kind": "tree"
+  },
+  {
+   "from": "p-iman",
+   "to": "t-hud",
+   "kind": "cross"
+  },
+  {
+   "from": "t-hud",
+   "to": "v-11-56",
+   "kind": "tree"
+  },
+  {
+   "from": "p-prophets",
+   "to": "t-salih",
+   "kind": "tree"
+  },
+  {
+   "from": "p-deeds",
+   "to": "t-salih",
+   "kind": "cross"
+  },
+  {
+   "from": "t-salih",
+   "to": "v-7-73",
+   "kind": "tree"
+  },
+  {
+   "from": "p-prophets",
+   "to": "t-lut",
+   "kind": "tree"
+  },
+  {
+   "from": "p-deeds",
+   "to": "t-lut",
+   "kind": "cross"
+  },
+  {
+   "from": "t-lut",
+   "to": "v-26-169",
+   "kind": "tree"
+  },
+  {
+   "from": "p-prophets",
+   "to": "t-ishaq",
+   "kind": "tree"
+  },
+  {
+   "from": "p-iman",
+   "to": "t-ishaq",
+   "kind": "cross"
+  },
+  {
+   "from": "t-ishaq",
+   "to": "v-37-112",
+   "kind": "tree"
+  },
+  {
+   "from": "p-prophets",
+   "to": "t-yaqub",
+   "kind": "tree"
+  },
+  {
+   "from": "p-iman",
+   "to": "t-yaqub",
+   "kind": "cross"
+  },
+  {
+   "from": "t-yaqub",
+   "to": "v-12-86",
+   "kind": "tree"
+  },
+  {
+   "from": "p-prophets",
+   "to": "t-shuayb",
+   "kind": "tree"
+  },
+  {
+   "from": "p-charity",
+   "to": "t-shuayb",
+   "kind": "cross"
+  },
+  {
+   "from": "t-shuayb",
+   "to": "v-11-88",
+   "kind": "tree"
+  },
+  {
+   "from": "p-prophets",
+   "to": "t-harun",
+   "kind": "tree"
+  },
+  {
+   "from": "p-deeds",
+   "to": "t-harun",
+   "kind": "cross"
+  },
+  {
+   "from": "t-harun",
+   "to": "v-19-53",
+   "kind": "tree"
+  },
+  {
+   "from": "p-prophets",
+   "to": "t-dhulkifl",
+   "kind": "tree"
+  },
+  {
+   "from": "p-iman",
+   "to": "t-dhulkifl",
+   "kind": "cross"
+  },
+  {
+   "from": "t-dhulkifl",
+   "to": "v-21-85",
+   "kind": "tree"
+  },
+  {
+   "from": "p-prophets",
+   "to": "t-ilyas",
+   "kind": "tree"
+  },
+  {
+   "from": "p-iman",
+   "to": "t-ilyas",
+   "kind": "cross"
+  },
+  {
+   "from": "t-ilyas",
+   "to": "v-37-130",
+   "kind": "tree"
+  },
+  {
+   "from": "p-prophets",
+   "to": "t-alyasa",
+   "kind": "tree"
+  },
+  {
+   "from": "p-deeds",
+   "to": "t-alyasa",
+   "kind": "cross"
+  },
+  {
+   "from": "t-alyasa",
+   "to": "v-38-48",
+   "kind": "tree"
+  },
+  {
+   "from": "p-prophets",
+   "to": "t-yahya",
+   "kind": "tree"
+  },
+  {
+   "from": "p-deeds",
+   "to": "t-yahya",
+   "kind": "cross"
+  },
+  {
+   "from": "t-yahya",
+   "to": "v-19-13",
+   "kind": "tree"
+  },
+  {
+   "from": "t-ibrahim",
+   "to": "t-ishaq",
+   "kind": "cross"
+  },
+  {
+   "from": "t-ishaq",
+   "to": "t-yaqub",
+   "kind": "cross"
+  },
+  {
+   "from": "t-yaqub",
+   "to": "t-yusuf",
+   "kind": "cross"
+  },
+  {
+   "from": "t-musa",
+   "to": "t-harun",
+   "kind": "cross"
+  },
+  {
+   "from": "t-zakariya",
+   "to": "t-yahya",
+   "kind": "cross"
+  },
+  {
+   "from": "t-ibrahim",
+   "to": "t-lut",
+   "kind": "cross"
+  },
+  {
+   "from": "t-ilyas",
+   "to": "t-alyasa",
+   "kind": "cross"
+  },
+  {
+   "from": "t-ayyub",
+   "to": "t-dhulkifl",
+   "kind": "cross"
   }
  ],
  "meta": {
-  "version": "1.2.0",
-  "schema": "nodes[level 0 root | 1 pillar | 2 topic | 3 passage]; passage = {surah, ayah, arabic (full ayah, exact), highlight (exact substring), translation (Saheeh International)}",
+  "version": "2.0.0",
+  "prophets": 25,
+  "surahs_index": "data/surahs_index.json",
+  "surahs_dir": "data/surahs/",
+  "total_surahs": 114,
+  "total_ayat": 6236,
+  "schema": "nodes[level 0 root | 1 pillar | 2 topic (25 prophets + 3 lessons) | 3 passage]; passage = {surah, ayah, arabic (full ayah, exact), highlight, translation (Saheeh International)}",
   "tafsir_note": "Scholar notes are simplified paraphrases for children (cf. = 'compare'), not direct quotations."
  }
 };

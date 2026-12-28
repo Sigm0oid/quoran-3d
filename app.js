@@ -10,18 +10,28 @@
   const zoomLabel = document.getElementById("zoomLabel");
 
   const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const DEFAULT_ROT_Y = 0.35;
+  const DEFAULT_ROT_Y = 0.25;
   const DEFAULT_ROT_X = -0.18;
-  const DEFAULT_ZOOM = 1.0;
+  const DEFAULT_ZOOM = 0.96;
 
   let lang = "en";
   let activeId = "v-2-261";
-  let drawerTab = "inspect";
+  let drawerTab = "inspect"; // "inspect" | "rag" | "quran"
   let lastRagQuery = "forgiveness";
   let hoveredId = null;
   let searchQuery = "";
   let pillarFilter = "all";
   let autoOrbit = !reducedMotion;
+
+  // Lazy-loaded full Quran explorer state (114 surahs, 6,236 ayat)
+  let surahsIndex = null;
+  let surahsIndexError = null;
+  const surahCache = new Map();
+  let activeSurahNum = null;
+  let activeSurahFocusAyah = null;
+  let surahQuery = "";
+  let surahRevFilter = "all"; // "all" | "Makkan" | "Madinan"
+  let ayahFilter = "";
 
   let rotY = DEFAULT_ROT_Y;
   let rotX = DEFAULT_ROT_X;
@@ -49,36 +59,47 @@
     return rag.normalizeArabic(String(str || "").toLowerCase());
   }
 
-  const stars = Array.from({ length: 220 }, () => ({
+  const stars = Array.from({ length: 240 }, () => ({
     x: (Math.random() - 0.5) * 2.2,
     y: (Math.random() - 0.5) * 2.2,
     r: Math.random() * 1.45 + 0.35,
     phase: Math.random() * Math.PI * 2,
   }));
 
-  // Cache level arrays once instead of filtering on every node
+  // Cache level arrays once — staggered double ring for 25 Prophets + 3 core lessons
   const level2Nodes = G.nodes.filter((k) => k.level === 2);
   const level3Nodes = G.nodes.filter((k) => k.level === 3);
 
-  // Orbital radii for 12 Prophets + lessons + passages
   const nodes3D = G.nodes.map((n, idx) => {
     let x = 0, y = 0, z = 0, color = "#38BDF8", radius = 14;
     if (n.level === 0) {
-      x = 0; y = -225; z = 0; color = "#FDE047"; radius = 24;
+      x = 0; y = -238; z = 0; color = "#FDE047"; radius = 25;
     } else if (n.level === 1) {
       const a = (n.col - 0.16) * Math.PI * 2.15 + 0.4;
-      x = Math.cos(a) * 225; z = Math.sin(a) * 165; y = -102;
+      x = Math.cos(a) * 235; z = Math.sin(a) * 170; y = -114;
       color = "#38BDF8"; radius = 17;
     } else if (n.level === 2) {
       const li = level2Nodes.indexOf(n);
       const a = (li / level2Nodes.length) * Math.PI * 2;
-      x = Math.cos(a) * 385; z = Math.sin(a) * 290; y = 28 + (li % 2 ? -24 : 24);
-      color = n.isProphet ? "#FDE047" : "#C084FC"; radius = n.isProphet ? 14 : 13;
+      const isOuter = li % 2 === 1;
+      const rx = isOuter ? 435 : 320;
+      const rz = isOuter ? 325 : 240;
+      x = Math.cos(a) * rx;
+      z = Math.sin(a) * rz;
+      y = isOuter ? 50 : 2;
+      color = n.isProphet ? "#FDE047" : "#C084FC";
+      radius = n.isProphet ? 12.5 : 13;
     } else {
       const li = level3Nodes.indexOf(n);
-      const a = (li / level3Nodes.length) * Math.PI * 2;
-      x = Math.cos(a) * 365; z = Math.sin(a) * 275; y = 192 + (li % 2 ? 24 : -18);
-      color = "#F472B6"; radius = 12;
+      const a = (li / level3Nodes.length) * Math.PI * 2 + 0.12;
+      const isOuter = li % 2 === 0;
+      const rx = isOuter ? 425 : 335;
+      const rz = isOuter ? 315 : 250;
+      x = Math.cos(a) * rx;
+      z = Math.sin(a) * rz;
+      y = isOuter ? 210 : 168;
+      color = "#F472B6";
+      radius = 10.5;
     }
     const hay = normSearch(`${n.title_en} ${n.title_ar} ${n.sub_en || ""} ${n.sub_ar || ""} ${n.ref || ""} ${n.translation || ""} ${n.arabic || ""}`);
     return { ...n, x, y, z, color, radius, idx, hay };
@@ -112,23 +133,30 @@
     return false;
   }
 
-  // Deep link support: #node=<id> or ?node=<id>
-  function readInitialNode() {
+  // Deep link support: #node=<id> OR #surah=<1..114>&ayah=<n>
+  function readInitialHash() {
     try {
-      const hash = window.location.hash || "";
-      const hm = hash.match(/node=([^&]+)/);
-      if (hm && nodeMap.has(decodeURIComponent(hm[1]))) return decodeURIComponent(hm[1]);
-      const qp = new URLSearchParams(window.location.search).get("node");
-      if (qp && nodeMap.has(qp)) return qp;
+      const raw = (window.location.hash || "").replace(/^#/, "");
+      const params = new URLSearchParams(raw);
+      if (params.get("surah")) {
+        const sNum = parseInt(params.get("surah"), 10);
+        if (sNum >= 1 && sNum <= 114) {
+          drawerTab = "quran";
+          activeSurahNum = sNum;
+          activeSurahFocusAyah = parseInt(params.get("ayah"), 10) || null;
+          ayahFilter = activeSurahFocusAyah ? String(activeSurahFocusAyah) : "";
+          return;
+        }
+      }
+      const nId = params.get("node") || new URLSearchParams(window.location.search).get("node");
+      if (nId && nodeMap.has(nId)) activeId = nId;
     } catch (_) {}
-    return "v-2-261";
   }
 
-  function syncUrl(id) {
+  function syncUrlHash(hashStr) {
     try {
-      const nextHash = `#node=${encodeURIComponent(id)}`;
-      if (window.location.hash !== nextHash) {
-        window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}${nextHash}`);
+      if (window.location.hash !== hashStr) {
+        window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}${hashStr}`);
       }
     } catch (_) {}
   }
@@ -149,13 +177,46 @@
     if (!n) return;
     activeId = id;
     if (opts.openTab) drawerTab = opts.openTab;
-    syncUrl(id);
+    syncUrlHash(`#node=${encodeURIComponent(id)}`);
     if (opts.animate !== false && n.level > 0) {
-      // Bring selected node smoothly to the front (z < 0, x ≈ 0)
       targetRotY = -Math.atan2(n.x, -n.z);
       targetRotX = Math.max(-0.55, Math.min(0.45, n.level === 3 ? -0.22 : n.level === 1 ? -0.05 : -0.14));
       if (autoOrbit && opts.pauseOrbit !== false) setAutoOrbit(false);
     }
+    renderDrawer();
+  }
+
+  async function ensureSurahsIndex() {
+    if (surahsIndex) return surahsIndex;
+    try {
+      const resp = await fetch("data/surahs_index.json");
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const json = await resp.json();
+      surahsIndex = json.surahs || [];
+      surahsIndexError = null;
+      return surahsIndex;
+    } catch (err) {
+      surahsIndexError = String(err && err.message ? err.message : err);
+      return null;
+    }
+  }
+
+  async function loadSurah(num) {
+    if (surahCache.has(num)) return surahCache.get(num);
+    const padded = String(num).padStart(3, "0");
+    const resp = await fetch(`data/surahs/${padded}.json`);
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const data = await resp.json();
+    surahCache.set(num, data);
+    return data;
+  }
+
+  function openSurah(num, ayahNum = null) {
+    drawerTab = "quran";
+    activeSurahNum = num;
+    activeSurahFocusAyah = ayahNum || null;
+    ayahFilter = ayahNum ? String(ayahNum) : "";
+    syncUrlHash(ayahNum ? `#surah=${num}&ayah=${ayahNum}` : `#surah=${num}`);
     renderDrawer();
   }
 
@@ -174,11 +235,10 @@
     const cx = Math.cos(rotX), sx = Math.sin(rotX);
     const y2 = y * cx - z1 * sx;
     const z2 = y * sx + z1 * cx;
-    const fov = 720;
-    const baseScale = fov / Math.max(120, fov + z2 + 340);
-    // Responsive fit so mobile & narrow screens see the full constellation comfortably
-    const fit = Math.min(1, w / 920);
-    const scale = baseScale * zoom * (0.58 + 0.42 * fit);
+    const fov = 760;
+    const baseScale = fov / Math.max(120, fov + z2 + 380);
+    const fit = Math.min(1, w / 960);
+    const scale = baseScale * zoom * (0.56 + 0.44 * fit);
     return { sx: w / 2 + x1 * scale, sy: h / 2 + y2 * scale, scale, z: z2 };
   }
 
@@ -190,12 +250,7 @@
   }
 
   function boxesOverlap(a, b, pad = 4) {
-    return !(
-      a.x2 + pad < b.x1 ||
-      b.x2 + pad < a.x1 ||
-      a.y2 + pad < b.y1 ||
-      b.y2 + pad < a.y1
-    );
+    return !(a.x2 + pad < b.x1 || b.x2 + pad < a.x1 || a.y2 + pad < b.y1 || b.y2 + pad < a.y1);
   }
 
   let lastProjected = [];
@@ -215,7 +270,7 @@
         targetRotX = null;
       }
     } else if (autoOrbit && pointers.size === 0) {
-      rotY += 0.0020;
+      rotY += 0.0018;
     }
 
     ctx.clearRect(0, 0, w, h);
@@ -242,7 +297,7 @@
     ctx.rotate(t * 0.00007);
     ctx.strokeStyle = "rgba(247, 200, 106, 0.075)";
     ctx.lineWidth = 1.5;
-    const gs = Math.min(w, h) * 0.36;
+    const gs = Math.min(w, h) * 0.38;
     ctx.strokeRect(-gs / 2, -gs / 2, gs, gs);
     ctx.rotate(Math.PI / 4);
     ctx.strokeRect(-gs / 2, -gs / 2, gs, gs);
@@ -267,7 +322,7 @@
     ctx.fillText("✦", mx - mr * 1.35, my - mr * 0.28);
     ctx.restore();
 
-    // Subtle mosque dome & minaret horizon silhouette
+    // Mosque dome & minaret horizon silhouette
     ctx.save();
     ctx.fillStyle = "rgba(4, 8, 22, 0.65)";
     ctx.beginPath();
@@ -293,16 +348,19 @@
     const projMap = new Map(projected.map((p) => [p.n.id, p]));
     lastProjected = projected;
 
-    // Orbital rings
-    [-102, 28, 192].forEach((ry, idx) => {
-      ctx.strokeStyle = "rgba(120, 170, 255, 0.09)";
+    // Orbital rings (pillars, double prophet ring, passages)
+    [
+      { ry: -114, rx: 235, rz: 170 },
+      { ry: 2, rx: 320, rz: 240 },
+      { ry: 50, rx: 435, rz: 325 },
+      { ry: 210, rx: 425, rz: 315 },
+    ].forEach(({ ry, rx, rz }) => {
+      ctx.strokeStyle = "rgba(120, 170, 255, 0.085)";
       ctx.lineWidth = 1;
       ctx.beginPath();
-      const rad = [225, 385, 365][idx];
-      const zrad = [165, 290, 275][idx];
-      for (let i = 0; i <= 48; i++) {
-        const a = (i / 48) * Math.PI * 2;
-        const pt = project(Math.cos(a) * rad, ry, Math.sin(a) * zrad, w, h);
+      for (let i = 0; i <= 56; i++) {
+        const a = (i / 56) * Math.PI * 2;
+        const pt = project(Math.cos(a) * rx, ry, Math.sin(a) * rz, w, h);
         if (i === 0) ctx.moveTo(pt.sx, pt.sy);
         else ctx.lineTo(pt.sx, pt.sy);
       }
@@ -321,8 +379,8 @@
         ctx.shadowColor = e.kind === "cross" ? "#FDE047" : "#38BDF8";
         ctx.shadowBlur = 12;
       } else {
-        ctx.strokeStyle = a.ok && b.ok ? "rgba(155, 195, 255, 0.20)" : "rgba(155, 195, 255, 0.05)";
-        ctx.lineWidth = e.kind === "cross" ? 1 : 1.2;
+        ctx.strokeStyle = a.ok && b.ok ? "rgba(155, 195, 255, 0.14)" : "rgba(155, 195, 255, 0.035)";
+        ctx.lineWidth = e.kind === "cross" ? 0.85 : 1.05;
       }
       if (e.kind === "cross" && !isAct) ctx.setLineDash([4, 5]);
       ctx.beginPath();
@@ -339,19 +397,18 @@
       const isAct = n.id === activeId;
       const isHov = n.id === hoveredId;
       const inFocus = activeSet.has(n.id) || n.level === 0 || isHov;
-      const alpha = !ok ? 0.14 : inFocus ? 1.0 : 0.68;
-      const r = Math.max(5, n.radius * scale * (isAct ? 1.3 : isHov ? 1.18 : 1.0));
+      const alpha = !ok ? 0.13 : inFocus ? 1.0 : 0.65;
+      const r = Math.max(4.5, n.radius * scale * (isAct ? 1.32 : isHov ? 1.18 : 1.0));
       p.drawR = r;
-      p.alpha = alpha;
 
       ctx.save();
       ctx.globalAlpha = alpha;
-      const glow = ctx.createRadialGradient(sx, sy, r * 0.2, sx, sy, r * 2.5);
-      glow.addColorStop(0, isAct ? "rgba(253, 224, 71, 0.80)" : n.color + "AA");
+      const glow = ctx.createRadialGradient(sx, sy, r * 0.2, sx, sy, r * 2.4);
+      glow.addColorStop(0, isAct ? "rgba(253, 224, 71, 0.82)" : n.color + "AA");
       glow.addColorStop(1, "rgba(0,0,0,0)");
       ctx.fillStyle = glow;
       ctx.beginPath();
-      ctx.arc(sx, sy, r * 2.5, 0, Math.PI * 2);
+      ctx.arc(sx, sy, r * 2.4, 0, Math.PI * 2);
       ctx.fill();
 
       const sph = ctx.createRadialGradient(sx - r * 0.32, sy - r * 0.32, r * 0.1, sx, sy, r);
@@ -363,13 +420,13 @@
       ctx.arc(sx, sy, r, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.strokeStyle = isAct ? "#FFF3C4" : "rgba(255,255,255,0.55)";
-      ctx.lineWidth = isAct ? 2.2 : 1;
+      ctx.strokeStyle = isAct ? "#FFF3C4" : "rgba(255,255,255,0.52)";
+      ctx.lineWidth = isAct ? 2.2 : 0.9;
       ctx.stroke();
       ctx.restore();
     });
 
-    // Collision-aware label pass (priority: active > hovered > neighbor > root > pillar > prophet > topic > passage > front z)
+    // Collision-aware label decluttering (priority: active > hovered > neighbor > root > pillar > prophet > lesson > passage > front z)
     const labelQueue = projected.slice().sort((a, b) => {
       const score = (p) => {
         if (p.n.id === activeId) return 1000;
@@ -378,9 +435,9 @@
         if (!p.ok) return -100;
         if (p.n.level === 0) return 700;
         if (p.n.level === 1) return 600;
-        if (p.n.isProphet) return 420 - p.z * 0.1;
-        if (p.n.level === 2) return 380 - p.z * 0.1;
-        return 250 - p.z * 0.1;
+        if (p.n.isProphet) return 440 - p.z * 0.12;
+        if (p.n.level === 2) return 380 - p.z * 0.12;
+        return 220 - p.z * 0.12;
       };
       return score(b) - score(a);
     });
@@ -402,12 +459,12 @@
         : 'Inter, "Geeza Pro", sans-serif';
       const fSize = lang === "ar" && isProphet
         ? Math.max(12, Math.min(20, Math.round(16 * scale)))
-        : Math.max(10, Math.min(16, Math.round(12.2 * scale)));
+        : Math.max(9.5, Math.min(15.5, Math.round(12 * scale)));
 
       ctx.save();
       ctx.font = `${isAct || isProphet || n.level === 0 ? "700" : "600"} ${fSize}px ${fontFamily}`;
       const metrics = ctx.measureText(label);
-      const showRef = !!(n.ref && (isAct || isHov || (zoom >= 1.25 && activeSet.has(n.id))));
+      const showRef = !!(n.ref && (isAct || isHov || (zoom >= 1.35 && activeSet.has(n.id))));
       const lw = metrics.width + 10;
       const lh = fSize + (showRef ? 13 : 4);
       const lx = sx;
@@ -415,7 +472,7 @@
       const box = { x1: lx - lw / 2, y1: ly - fSize, x2: lx + lw / 2, y2: ly + (showRef ? 12 : 4) };
 
       if (!mustShow) {
-        if (box.y2 > safeBottom && !isAct) { ctx.restore(); return; }
+        if (box.y2 > safeBottom) { ctx.restore(); return; }
         if (placedBoxes.some((b) => boxesOverlap(box, b, 5))) { ctx.restore(); return; }
       }
       placedBoxes.push(box);
@@ -423,12 +480,10 @@
       ctx.globalAlpha = mustShow ? 1 : (activeSet.has(n.id) ? 0.96 : 0.88);
       ctx.textAlign = "center";
 
-      // Subtle pill backing for legibility over glowing rings/stars
-      ctx.fillStyle = isAct ? "rgba(18, 12, 38, 0.84)" : "rgba(8, 11, 28, 0.62)";
+      ctx.fillStyle = isAct ? "rgba(18, 12, 38, 0.86)" : "rgba(8, 11, 28, 0.62)";
       const rx = box.x1 + 2, ry = box.y1 - 1, rw = lw - 4, rh = lh;
-      const cr = 6;
       ctx.beginPath();
-      ctx.roundRect ? ctx.roundRect(rx, ry, rw, rh, cr) : ctx.rect(rx, ry, rw, rh);
+      ctx.roundRect ? ctx.roundRect(rx, ry, rw, rh, 6) : ctx.rect(rx, ry, rw, rh);
       ctx.fill();
 
       ctx.fillStyle = isAct ? "#FFE6A3" : (lang === "ar" && isProphet ? "#FDE68A" : "#EAF2FF");
@@ -452,7 +507,7 @@
     const mx = clientX - rect.left, my = clientY - rect.top;
     for (let i = lastProjected.length - 1; i >= 0; i--) {
       const p = lastProjected[i];
-      const hitR = Math.max(20, (p.drawR || p.n.radius * p.scale) * 1.45);
+      const hitR = Math.max(18, (p.drawR || p.n.radius * p.scale) * 1.45);
       if (Math.hypot(mx - p.sx, my - p.sy) <= hitR) return p.n.id;
     }
     return null;
@@ -482,28 +537,194 @@
     a.click();
   }
 
-  function copyShareLink(btn) {
-    syncUrl(activeId);
-    const url = window.location.href;
+  function copyText(text, btn) {
     const done = () => {
+      if (!btn) return;
       const orig = btn.textContent;
       btn.textContent = lang === "ar" ? "تم النسخ ✓" : "Copied ✓";
       setTimeout(() => { btn.textContent = orig; }, 1400);
     };
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(url).then(done).catch(() => done());
+      navigator.clipboard.writeText(text).then(done).catch(() => done());
     } else {
       done();
     }
   }
 
-  function renderDrawer() {
-    const node = nodeMap.get(activeId) || nodeMap.get("v-2-261");
-    const panel = document.getElementById("drawer");
-    const tabsBar = `<div class="drawer-tabs">
-      <button id="tabInspect" class="btn ${drawerTab === "inspect" ? "active" : ""}">${lang === "ar" ? "تفاصيل العقدة" : "Inspect Node"}</button>
-      <button id="tabRag" class="btn ${drawerTab === "rag" ? "active" : ""}">${lang === "ar" ? "اسأل القرآن (RAG)" : "Ask Quran RAG"}</button>
+  function tabsBarHtml() {
+    return `<div class="drawer-tabs">
+      <button id="tabInspect" class="btn ${drawerTab === "inspect" ? "active" : ""}">${lang === "ar" ? "تفاصيل" : "Inspect"}</button>
+      <button id="tabRag" class="btn ${drawerTab === "rag" ? "active" : ""}">${lang === "ar" ? "بحث RAG" : "Ask RAG"}</button>
+      <button id="tabQuran" class="btn ${drawerTab === "quran" ? "active" : ""}">${lang === "ar" ? "السور (١١٤)" : "Quran 114"}</button>
     </div>`;
+  }
+
+  function wireTabs(panel) {
+    panel.querySelector("#tabInspect").onclick = () => { drawerTab = "inspect"; renderDrawer(); };
+    panel.querySelector("#tabRag").onclick = () => { drawerTab = "rag"; renderDrawer(); };
+    panel.querySelector("#tabQuran").onclick = () => { drawerTab = "quran"; renderDrawer(); };
+  }
+
+  async function renderQuranTab(panel) {
+    panel.innerHTML = `${tabsBarHtml()}
+      <div class="panel-card"><p style="margin:0; font-size:13px; color:#B8A6D9;">${lang === "ar" ? "جاري تحميل فهرس السور (١١٤)..." : "Loading 114 surahs index..."}</p></div>`;
+    wireTabs(panel);
+
+    const list = await ensureSurahsIndex();
+    if (drawerTab !== "quran") return;
+
+    if (!list) {
+      panel.innerHTML = `${tabsBarHtml()}
+        <div class="panel-card">
+          <strong style="color:#FDE047; font-size:13px;">${lang === "ar" ? "ملاحظة تشغيل محلي (file://)" : "HTTP SERVER REQUIRED FOR LAZY LOADING"}</strong>
+          <p style="font-size:12.5px; color:#DCE8FF; line-height:1.55; margin:8px 0;">
+            ${lang === "ar"
+              ? "يحظر المتصفح تحميل ملفات <code>data/surahs/*.json</code> مباشرة من <code>file://</code>. على Cloudflare Pages يعمل التصفح تلقائياً، أو محلياً شغّل:"
+              : "Browsers block <code>fetch()</code> from <code>file://</code>. On Cloudflare Pages all 114 surahs (6,236 ayat) lazy-load automatically. Locally, run:"}
+          </p>
+          <pre style="margin:0; padding:8px 10px; border-radius:10px; background:rgba(0,0,0,0.4); font-size:11.5px; color:#8BE9FD; overflow-x:auto;">python3 -m http.server 8000</pre>
+        </div>`;
+      wireTabs(panel);
+      return;
+    }
+
+    // If a specific surah is open, render its ayat lazily
+    if (activeSurahNum) {
+      panel.innerHTML = `${tabsBarHtml()}
+        <div class="panel-card"><p style="margin:0; font-size:13px; color:#B8A6D9;">${lang === "ar" ? "جاري تحميل آيات السورة..." : `Loading Surah ${activeSurahNum}...`}</p></div>`;
+      wireTabs(panel);
+      let surahData;
+      try {
+        surahData = await loadSurah(activeSurahNum);
+      } catch (err) {
+        panel.innerHTML = `${tabsBarHtml()}<div class="panel-card"><p style="color:#F472B6;">Failed to load surah: ${esc(err.message)}</p><button id="backSurahsBtn" class="btn btn-sm">← All 114 Surahs</button></div>`;
+        wireTabs(panel);
+        panel.querySelector("#backSurahsBtn").onclick = () => { activeSurahNum = null; renderDrawer(); };
+        return;
+      }
+      if (drawerTab !== "quran") return;
+
+      const fText = normSearch(ayahFilter.trim());
+      const fNum = /^\d+$/.test(ayahFilter.trim()) ? parseInt(ayahFilter.trim(), 10) : null;
+      const filteredAyat = surahData.ayat.filter((a) => {
+        if (fNum) return a.n === fNum;
+        if (!fText) return true;
+        return normSearch(a.ar).includes(fText) || normSearch(a.en).includes(fText);
+      });
+      const shown = filteredAyat.slice(0, 80);
+      const cards = shown.map((a) => `
+        <div class="ayah-card ${activeSurahFocusAyah === a.n ? "is-focus" : ""}" id="ayah-${a.n}">
+          <div class="ayah-head">
+            <span>${esc(surahData.name_en)} ${surahData.number}:${a.n}</span>
+            <button class="btn btn-sm copy-ayah-btn" data-num="${a.n}">${lang === "ar" ? "نسخ الرابط" : "Link"}</button>
+          </div>
+          <div class="ayah-ar" lang="ar">${esc(a.ar)}</div>
+          <p class="ayah-en">${esc(a.en)}</p>
+        </div>`).join("");
+
+      const moreNote = filteredAyat.length > shown.length
+        ? `<p style="font-size:12px; color:#B8A6D9; text-align:center;">Showing first ${shown.length} of ${filteredAyat.length} matching ayat — enter an ayah number (e.g. 255) to jump directly.</p>`
+        : "";
+
+      panel.innerHTML = `${tabsBarHtml()}
+        <div class="drawer-meta-row" style="margin-bottom:10px;">
+          <button id="backSurahsBtn" class="btn btn-sm">${lang === "ar" ? "→ كل السور" : "← All 114"}</button>
+          <span class="badge">${surahData.revelation} • ${surahData.ayah_count} Ayat</span>
+        </div>
+        <div class="panel-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div>
+              <div style="font-size:17px; font-weight:700;">${surahData.number}. ${esc(surahData.name_en)}</div>
+              <div style="font-size:12px; color:#B8A6D9;">${esc(surahData.meaning_en)}</div>
+            </div>
+            <div class="surah-header-ar" lang="ar">${esc(surahData.name_ar)}</div>
+          </div>
+          <form id="ayahFilterForm" style="display:flex; gap:6px; margin-top:10px;">
+            <input id="ayahFilterInput" type="search" value="${esc(ayahFilter)}" placeholder="${lang === "ar" ? "رقم الآية أو كلمة..." : "Ayah # or keyword..."}" style="flex:1; width:auto; min-width:0;" />
+            <button type="submit" class="btn btn-gold btn-sm">${lang === "ar" ? "تصفية" : "Go"}</button>
+          </form>
+          <div class="ayah-src"><span>${esc(surahData.translation_src)}</span><span>•</span><span>${esc(surahData.arabic_src)}</span></div>
+        </div>
+        <div>${cards || `<p style="font-size:13px; color:#B8A6D9;">No matching ayah.</p>`}${moreNote}</div>`;
+      wireTabs(panel);
+      panel.querySelector("#backSurahsBtn").onclick = () => {
+        activeSurahNum = null;
+        activeSurahFocusAyah = null;
+        ayahFilter = "";
+        syncUrlHash(`#node=${encodeURIComponent(activeId)}`);
+        renderDrawer();
+      };
+      panel.querySelector("#ayahFilterForm").onsubmit = (e) => {
+        e.preventDefault();
+        ayahFilter = panel.querySelector("#ayahFilterInput").value.trim();
+        renderDrawer();
+      };
+      panel.querySelectorAll(".copy-ayah-btn").forEach((btn) => {
+        btn.onclick = () => {
+          const n = parseInt(btn.dataset.num, 10);
+          syncUrlHash(`#surah=${surahData.number}&ayah=${n}`);
+          copyText(window.location.href, btn);
+        };
+      });
+      return;
+    }
+
+    // Otherwise render the 114-surah directory
+    const q = normSearch(surahQuery.trim());
+    const filtered = list.filter((s) => {
+      if (surahRevFilter !== "all" && s.revelation !== surahRevFilter) return false;
+      if (!q) return true;
+      return (
+        String(s.number) === q ||
+        normSearch(s.name_en).includes(q) ||
+        normSearch(s.meaning_en).includes(q) ||
+        normSearch(s.name_ar).includes(q)
+      );
+    });
+    const rows = filtered.map((s) => `
+      <button type="button" class="surah-row" data-surah="${s.number}">
+        <span class="surah-num">${s.number}</span>
+        <span class="surah-meta">
+          <div class="surah-en">${esc(s.name_en)}</div>
+          <div class="surah-sub">${esc(s.meaning_en)} • ${s.revelation} • ${s.ayah_count} ayat</div>
+        </span>
+        <span class="surah-ar" lang="ar">${esc(s.name_ar.replace(/^سُورَةُ\s+/, ""))}</span>
+      </button>`).join("");
+
+    panel.innerHTML = `${tabsBarHtml()}
+      <div class="panel-card">
+        <strong style="font-size:12.5px; color:#FDE047;">${lang === "ar" ? "القرآن الكريم كاملاً (١١٤ سورة • ٦٢٣٦ آية)" : "FULL QURAN EXPLORER (114 SURAHS • 6,236 AYAT)"}</strong>
+        <form id="surahSearchForm" style="display:flex; gap:6px; margin-top:8px;">
+          <input id="surahSearchInput" type="search" value="${esc(surahQuery)}" placeholder="${lang === "ar" ? "ابحث باسم السورة أو رقمها..." : "Search surah name or # (1–114)..."}" style="flex:1; width:auto; min-width:0;" />
+          <button type="submit" class="btn btn-gold btn-sm">${lang === "ar" ? "بحث" : "Find"}</button>
+        </form>
+        <div class="explorer-filters">
+          <button type="button" class="btn btn-sm ${surahRevFilter === "all" ? "active" : ""}" data-rev="all">${lang === "ar" ? "الكل" : "All"} (${list.length})</button>
+          <button type="button" class="btn btn-sm ${surahRevFilter === "Makkan" ? "active" : ""}" data-rev="Makkan">${lang === "ar" ? "مكية" : "Makkan"}</button>
+          <button type="button" class="btn btn-sm ${surahRevFilter === "Madinan" ? "active" : ""}" data-rev="Madinan">${lang === "ar" ? "مدنية" : "Madinan"}</button>
+        </div>
+      </div>
+      <div class="surah-list">${rows || `<p style="font-size:13px; color:#B8A6D9;">No matching surah.</p>`}</div>`;
+    wireTabs(panel);
+    panel.querySelector("#surahSearchForm").onsubmit = (e) => {
+      e.preventDefault();
+      surahQuery = panel.querySelector("#surahSearchInput").value.trim();
+      renderDrawer();
+    };
+    panel.querySelectorAll("[data-rev]").forEach((b) => {
+      b.onclick = () => { surahRevFilter = b.dataset.rev; renderDrawer(); };
+    });
+    panel.querySelectorAll("[data-surah]").forEach((b) => {
+      b.onclick = () => openSurah(parseInt(b.dataset.surah, 10));
+    });
+  }
+
+  function renderDrawer() {
+    const panel = document.getElementById("drawer");
+    if (drawerTab === "quran") {
+      renderQuranTab(panel);
+      return;
+    }
 
     if (drawerTab === "rag") {
       const hits = rag.search(lastRagQuery, 5);
@@ -513,10 +734,10 @@
           <div style="font-weight:700; margin-bottom:3px;">${esc(lang === "ar" ? h.passage.title_ar : h.passage.title_en)}</div>
           <div style="font-size:12.5px; opacity:0.92;">"${esc(h.passage.translation)}"</div>
         </button>`).join("") || `<p style="font-size:13px; color:#9AB0D4;">${lang === "ar" ? "لا توجد نتيجة مطابقة — جرّب: الصبر، الشكر، الوالدين، يونس." : "No direct match — try: forgiveness, patience, charity, parents, Ibrahim, Musa."}</p>`;
-      panel.innerHTML = `${tabsBar}
+      panel.innerHTML = `${tabsBarHtml()}
         <div class="panel-card">
           <strong style="font-size:13px; color:#FDE047;">${lang === "ar" ? "بحث دلالي محلي (دون إنترنت)" : "OFFLINE QURAN RAG SEARCH"}</strong>
-          <p style="font-size:12px; color:#B8A6D9; margin:5px 0 10px;">${lang === "ar" ? "بحث محلي عبر TF-IDF وتشابه جيب التمام داخل الآيات والتفسير الموثّق." : "Client-side TF-IDF + cosine similarity over verified verses, tafsir summaries &amp; historical context."}</p>
+          <p style="font-size:12px; color:#B8A6D9; margin:5px 0 10px;">${lang === "ar" ? "بحث محلي عبر TF-IDF وتشابه جيب التمام داخل ٢٨ آية محورية وتفسير موثّق." : "Client-side TF-IDF + cosine similarity over 28 anchor passages (all 25 Prophets), tafsir summaries &amp; context."}</p>
           <form id="ragForm" style="display:flex; gap:6px;">
             <input id="ragQ" type="search" value="${esc(lastRagQuery)}" placeholder="${lang === "ar" ? "اسأل عن نبي أو درس..." : "Ask about a lesson or prophet..."}" style="flex:1; width:auto; min-width:0;" />
             <button type="submit" class="btn btn-gold">${lang === "ar" ? "ابحث" : "Ask"}</button>
@@ -530,8 +751,7 @@
           </div>
         </div>
         <div>${cards}</div>`;
-      panel.querySelector("#tabInspect").onclick = () => { drawerTab = "inspect"; renderDrawer(); };
-      panel.querySelector("#tabRag").onclick = () => { drawerTab = "rag"; renderDrawer(); };
+      wireTabs(panel);
       panel.querySelector("#ragForm").onsubmit = (e) => {
         e.preventDefault();
         lastRagQuery = panel.querySelector("#ragQ").value.trim();
@@ -544,6 +764,7 @@
       return;
     }
 
+    const node = nodeMap.get(activeId) || nodeMap.get("v-2-261");
     const connected = [...neighbors(node.id)].filter((id) => id !== node.id);
     const chips = connected.map((id) => {
       const tgt = nodeMap.get(id);
@@ -554,10 +775,13 @@
       const sch = (node.scholars || []).map((s) =>
         `<div class="scholar-card"><div class="scholar-name">${esc(s.name)}</div><div>${esc(s.note)}</div></div>`
       ).join("");
-      panel.innerHTML = `${tabsBar}
+      panel.innerHTML = `${tabsBarHtml()}
         <div class="drawer-meta-row">
           <div class="badge">${esc(node.ref)} • ${esc(node.revelation)}</div>
-          <button id="copyLinkBtn" class="btn btn-sm" title="Copy deep link">${lang === "ar" ? "نسخ الرابط" : "Copy link"}</button>
+          <div style="display:flex; gap:5px;">
+            ${node.surah ? `<button id="openSurahBtn" class="btn btn-sm" title="Read full surah">${lang === "ar" ? "اقرأ السورة" : "Surah"}</button>` : ""}
+            <button id="copyLinkBtn" class="btn btn-sm" title="Copy deep link">${lang === "ar" ? "نسخ الرابط" : "Copy link"}</button>
+          </div>
         </div>
         <h2 style="margin:10px 0 8px; font-size:21px;">${esc(lang === "ar" ? node.title_ar : node.title_en)}</h2>
         <div class="panel-card">
@@ -588,10 +812,12 @@
           <div>${chips}</div>
         </div>`;
       panel.querySelector("#exportSpecBtn").onclick = () => exportStickSpec(node);
+      const osBtn = panel.querySelector("#openSurahBtn");
+      if (osBtn) osBtn.onclick = () => openSurah(node.surah, node.ayah);
     } else {
-      panel.innerHTML = `${tabsBar}
+      panel.innerHTML = `${tabsBarHtml()}
         <div class="drawer-meta-row">
-          <div class="badge">LEVEL ${node.level} • ${esc(node.type.toUpperCase())}</div>
+          <div class="badge">${node.prophetOrder ? `PROPHET #${node.prophetOrder} / 25` : `LEVEL ${node.level} • ${esc(node.type.toUpperCase())}`}</div>
           <button id="copyLinkBtn" class="btn btn-sm" title="Copy deep link">${lang === "ar" ? "نسخ الرابط" : "Copy link"}</button>
         </div>
         <h2 style="margin:10px 0 6px; font-size:22px;">${esc(lang === "ar" ? node.title_ar : node.title_en)}</h2>
@@ -600,11 +826,13 @@
           <strong style="font-size:12.5px; color:#38BDF8;">${lang === "ar" ? "انتقل إلى العُقَد المتصلة:" : "JUMP TO CONNECTED STARS"}</strong>
           <div style="margin-top:8px;">${chips}</div>
         </div>
-        <p style="font-size:12.5px; color:#B8A6D9; line-height:1.55;">${lang === "ar" ? "اضغط على أي عقدة <strong style=\"color:#F472B6;\">آية</strong> وردية في المدار السفلي لفتح الآية الكاملة، ملخص التفسير، السياق التاريخي، وتصدير ملف الفيديو." : "Click any rose <strong style=\"color:#F472B6;\">Passage</strong> node on the lower orbit to open the full verified Arabic ayah, tafsir summary, historical context, and video spec exporter."}</p>`;
+        <p style="font-size:12.5px; color:#B8A6D9; line-height:1.55;">${lang === "ar" ? "اضغط على أي عقدة <strong style=\"color:#F472B6;\">آية</strong> وردية في المدار السفلي لفتح الآية الكاملة، أو افتح تبويب <strong style=\"color:#FDE047;\">السور (١١٤)</strong> لتصفح جميع آيات القرآن الكريم (٦٢٣٦ آية)." : "Click any rose <strong style=\"color:#F472B6;\">Anchor Ayah</strong> on the lower orbit to open the verified full verse, or open the <strong style=\"color:#FDE047;\">Quran 114</strong> tab to browse all 114 surahs &amp; 6,236 ayat."}</p>`;
     }
-    panel.querySelector("#tabInspect").onclick = () => { drawerTab = "inspect"; renderDrawer(); };
-    panel.querySelector("#tabRag").onclick = () => { drawerTab = "rag"; renderDrawer(); };
-    panel.querySelector("#copyLinkBtn").onclick = (e) => copyShareLink(e.currentTarget);
+    wireTabs(panel);
+    panel.querySelector("#copyLinkBtn").onclick = (e) => {
+      syncUrlHash(`#node=${encodeURIComponent(node.id)}`);
+      copyText(window.location.href, e.currentTarget);
+    };
     panel.querySelectorAll("[data-jump]").forEach((b) => {
       b.onclick = () => focusNode(b.dataset.jump, { openTab: "inspect" });
     });
@@ -616,7 +844,7 @@
       searchResults.innerHTML = "";
       return;
     }
-    const hits = nodes3D.filter((n) => n.hay.includes(searchQuery)).slice(0, 6);
+    const hits = nodes3D.filter((n) => n.hay.includes(searchQuery)).slice(0, 8);
     if (!hits.length) {
       searchResults.innerHTML = `<div class="search-item"><span class="search-item-meta">${lang === "ar" ? "لا توجد نتائج" : "No matching nodes"}</span></div>`;
       searchResults.hidden = false;
@@ -625,7 +853,7 @@
     searchResults.innerHTML = hits.map((n) => `
       <button type="button" class="search-item" role="option" data-pick="${esc(n.id)}">
         <span class="search-item-title">${esc(lang === "ar" ? n.title_ar : n.title_en)}</span>
-        <span class="search-item-meta">${esc(n.ref ? `${n.ref} • ${n.type}` : n.type)}</span>
+        <span class="search-item-meta">${esc(n.ref ? `${n.ref} • ${n.type}` : n.prophetOrder ? `Prophet #${n.prophetOrder}/25` : n.type)}</span>
       </button>`).join("");
     searchResults.hidden = false;
     searchResults.querySelectorAll("[data-pick]").forEach((btn) => {
@@ -650,7 +878,7 @@
     } else if (pointers.size === 2) {
       const pts = [...pointers.values()];
       lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-      dragDist = 999; // prevent tap-pick after pinch
+      dragDist = 999;
     }
   });
 
@@ -660,9 +888,7 @@
       if (pointers.size === 2) {
         const pts = [...pointers.values()];
         const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-        if (lastPinchDist && dist > 10) {
-          setZoom(zoom * (dist / lastPinchDist));
-        }
+        if (lastPinchDist && dist > 10) setZoom(zoom * (dist / lastPinchDist));
         lastPinchDist = dist;
         return;
       }
@@ -703,13 +929,12 @@
 
   canvas.addEventListener("wheel", (e) => {
     e.preventDefault();
-    const factor = e.deltaY < 0 ? 1.14 : 0.88;
-    setZoom(zoom * factor);
+    setZoom(zoom * (e.deltaY < 0 ? 1.14 : 0.88));
   }, { passive: false });
 
   canvas.addEventListener("keydown", (e) => {
-    if (e.key === "+" || e.key === "=") { setZoom(zoom * 1.18); }
-    else if (e.key === "-") { setZoom(zoom * 0.85); }
+    if (e.key === "+" || e.key === "=") setZoom(zoom * 1.18);
+    else if (e.key === "-") setZoom(zoom * 0.85);
     else if (e.key === "ArrowLeft") { targetRotY = null; rotY -= 0.12; }
     else if (e.key === "ArrowRight") { targetRotY = null; rotY += 0.12; }
     else if (e.key === "ArrowUp") { targetRotX = null; rotX = Math.max(-1.05, rotX - 0.08); }
@@ -742,9 +967,7 @@
     }
   };
   document.addEventListener("click", (e) => {
-    if (!searchResults.contains(e.target) && e.target !== searchBox) {
-      searchResults.hidden = true;
-    }
+    if (!searchResults.contains(e.target) && e.target !== searchBox) searchResults.hidden = true;
   });
 
   document.querySelectorAll("[data-pillar]").forEach((b) => {
@@ -763,18 +986,18 @@
     document.body.classList.toggle("rtl", lang === "ar");
     document.documentElement.lang = lang;
     document.getElementById("langBtn").textContent = lang === "ar" ? "EN" : "العربية";
-    searchBox.placeholder = lang === "ar" ? "ابحث عن نبي أو درس أو آية..." : "Search prophet, lesson, ayah...";
+    searchBox.placeholder = lang === "ar" ? "ابحث عن نبي أو آية..." : "Search prophet, ayah...";
     renderDrawer();
     if (searchQuery) renderSearchDropdown();
   };
 
   window.addEventListener("hashchange", () => {
-    const id = readInitialNode();
-    if (id !== activeId) focusNode(id, { openTab: "inspect" });
+    readInitialHash();
+    renderDrawer();
   });
   window.addEventListener("resize", resize);
 
-  activeId = readInitialNode();
+  readInitialHash();
   setZoom(DEFAULT_ZOOM);
   resize();
   renderDrawer();

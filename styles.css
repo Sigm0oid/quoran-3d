@@ -146,8 +146,81 @@ input[type="search"]::placeholder { color: var(--muted); }
   min-width: 0;
   word-wrap: break-word;
 }
-.drawer-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
-.drawer-tabs .btn { flex: 1; text-align: center; }
+.drawer-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+.drawer-tabs .btn { flex: 1; text-align: center; padding: 6px 8px; font-size: 11.5px; }
+
+/* Full Quran 114-Surah Explorer */
+.surah-list { display: flex; flex-direction: column; gap: 6px; }
+.surah-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(192, 132, 252, 0.20);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text);
+  cursor: pointer;
+  text-align: start;
+  font: inherit;
+  transition: background 0.14s, border-color 0.14s;
+}
+.surah-row:hover, .surah-row:focus-visible {
+  background: rgba(56, 189, 248, 0.14);
+  border-color: var(--cyan);
+  outline: none;
+}
+.surah-num {
+  width: 34px; height: 34px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700;
+  background: rgba(253, 224, 71, 0.14);
+  border: 1px solid rgba(253, 224, 71, 0.35);
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+.surah-meta { min-width: 0; }
+.surah-en { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.surah-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.surah-ar {
+  font-family: "Amiri", "Geeza Pro", serif;
+  font-size: 18px;
+  color: #FDE68A;
+  direction: rtl;
+  white-space: nowrap;
+}
+.ayah-card {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(192, 132, 252, 0.22);
+  border-radius: 14px;
+  padding: 12px 13px;
+  margin-bottom: 8px;
+}
+.ayah-card.is-focus {
+  border-color: var(--gold);
+  background: rgba(253, 224, 71, 0.07);
+}
+.ayah-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 6px; font-size: 11px; color: var(--cyan); font-weight: 700;
+}
+.ayah-ar {
+  direction: rtl; text-align: right;
+  font-family: "Amiri", "Geeza Pro", serif;
+  font-size: 21px; line-height: 2.0; color: #FFFFFF;
+}
+.ayah-en {
+  margin: 8px 0 0;
+  font-size: 13px; line-height: 1.55; color: #DCE8FF;
+}
+.surah-header-ar {
+  font-family: "Amiri", "Geeza Pro", serif;
+  font-size: 24px; color: #FDE68A; direction: rtl;
+}
+.explorer-filters { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 8px; }
 .drawer-meta-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .panel-card {
   background: rgba(255, 255, 255, 0.045); border: 1px solid var(--glass-border);

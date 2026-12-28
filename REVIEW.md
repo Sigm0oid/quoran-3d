@@ -88,10 +88,23 @@ To scale cleanly on **Cloudflare Pages (static, zero build)**:
 
 ---
 
-## 5. Next-Step Ideas
-1. **Expand to all 25 Prophets** and add a **Story Timeline** view (chronological ring toggle).
-2. **Add Surah-level lazy loading** (`surahs/001.json`…`114.json`) using `build_quran_rag.py` so users can browse beyond the starter 15 passages offline.
-3. **Optional audio recitation** with gentle auto-highlight synced to each ayah.
-4. **Kids Quiz / Reflection mode** ("Find the Prophet who…") reusing the same graph edges.
-5. **PWA manifest + Service Worker** so the entire app and offline RAG work seamlessly on planes/tablets with zero connection.
-6. **GitHub Actions check**: Run `verify_quran_text.py` automatically on PRs touching `graph_data.js`.
+## 6. Round 2 — Full Quran (114 Surahs / 6,236 Ayat) & All 25 Prophets (v2.0)
+
+### What Shipped
+- **Complete Quran Tiered Dataset (`build_full_quran_data.py`)**:
+  - Fetched in 2 bulk API requests from AlQuran Cloud (`quran-simple` + `en.sahih`) — zero hallucinated ayat.
+  - `data/surahs_index.json` (**20 KB**) lists all 114 surahs with Arabic/English names, meanings, revelation type, and ayah counts.
+  - `data/surahs/001.json`..`114.json` (**2.5 MB total**, ~22 KB/surah average) store all **6,236 ayat** (`{n, ar, en}`), fetched lazily one surah at a time on Cloudflare Pages.
+- **All 25 Prophets Named in the Quran (`graph_data.js`)**:
+  - Expanded from 12 → **25 Prophets** in chronological order (Adam, Idris, Nuh, Hud, Salih, Ibrahim, Lut, Ismail, Ishaq, Yaqub, Yusuf, Ayyub, Shu'ayb, Musa, Harun, Dhul-Kifl, Dawud, Sulaiman, Ilyas, Al-Yasa, Yunus, Zakariya, Yahya, Isa, Muhammad ﷺ) + 3 core lessons = **61 nodes, 95 edges, 28 verified anchor passages**.
+  - Arranged in a **staggered double orbital ring** (`rx=320/435`, `y=2/50`) with collision-aware priority label decluttering so all 25 prophets read cleanly in both EN and AR (`Amiri` calligraphy).
+- **Full Quran 114-Surah Explorer Drawer Tab (`app.js`, `styles.css`, `index.html`)**:
+  - New 3rd tab **`Quran 114` / `السور (١١٤)`** with searchable 114-surah list, Makkan/Madinan filters, lazy-loaded surah reader, ayah-number/keyword filter, and `#surah=<num>&ayah=<n>` deep links (e.g., `#surah=2&ayah=255` jumps directly to Ayat al-Kursi highlighted in gold).
+  - Friendly `file://` notice explaining `python3 -m http.server` for local testing while Cloudflare Pages serves all JSON files automatically.
+- **Upgraded Verification (`verify_quran_text.py`)**:
+  - Verifies **114/114 surahs**, **6,236/6,236 ayat** (0 empty), **25/25 Quranic prophets** with Arabic names, **28/28 anchor passages** byte-for-byte against `data/surahs/*.json`, plus optional `--online` API spot-check (**PASS, 0 errors**).
+- **Refreshed Docs & Screenshot**: Updated `README.md` and `docs/screenshot_preview.png` to v2.0.
+
+### Round 2 Architecture Decision
+- **Why tiered JSON instead of embedding 6,236 ayat in `graph_data.js`?** Keeping the initial constellation payload lean (`graph_data.js` ≈ 36 KB) ensures instant first paint on mobile/slow connections, while `data/surahs/XXX.json` gives instant access to every ayah on demand with zero backend and zero build step.
+
