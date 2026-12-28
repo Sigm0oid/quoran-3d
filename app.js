@@ -645,7 +645,7 @@
           </form>
           <div class="ayah-src"><span>${esc(surahData.translation_src)}</span><span>•</span><span>${esc(surahData.arabic_src)}</span></div>
         </div>
-        <div>${surahData.has_basmala && surahData.basmala ? `<div class="panel-card" style="text-align:center; font-family:'Amiri', serif; font-size:22px; color:#FDE68A; padding:10px 14px;" lang="ar" dir="rtl">${esc(surahData.basmala)}</div>` : ""}${cards || `<p style="font-size:13px; color:#B8A6D9;">No matching ayah.</p>`}${moreNote}</div>`;
+        <div>${surahData.has_basmala && surahData.basmala ? `<div class="panel-card basmala-header" style="text-align:center; font-family:'Amiri', serif; font-size:24px; color:#7A5200; padding:10px 14px;" lang="ar" dir="rtl">${esc(surahData.basmala)}</div>` : ""}${cards || `<p style="font-size:13px; color:#B8A6D9;">No matching ayah.</p>`}${moreNote}</div>`;
       wireTabs(panel);
       panel.querySelector("#backSurahsBtn").onclick = () => {
         activeSurahNum = null;

@@ -168,9 +168,26 @@ input[type="search"]::placeholder { color: var(--muted); }
   color: #1E293B;
 }
 .drawer .panel-card .ayah-ar,
+.drawer .ayah-ar,
 .drawer .surah-header-ar {
   color: #0B1026 !important;
   font-family: "Amiri", serif;
+}
+.drawer .ayah-card {
+  background: #FFFFFF !important;
+  color: #0B1026 !important;
+  border: 1.5px solid rgba(11, 16, 38, 0.14) !important;
+}
+.drawer .ayah-card .ayah-en,
+.drawer .ayah-card p,
+.drawer .ayah-card div,
+.drawer .ayah-card span {
+  color: #1E293B !important;
+}
+.drawer .basmala-header {
+  color: #7A5200 !important;
+  background: #FFFFFF !important;
+  border: 1.5px solid rgba(201, 154, 46, 0.55) !important;
 }
 .drawer .surah-row {
   background: #FFFFFF;
