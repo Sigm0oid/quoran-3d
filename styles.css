@@ -1,15 +1,17 @@
 :root {
-  /* Aurora Nebula Glass Theme */
-  --space-0: #120A24;
-  --space-1: #0D1633;
-  --glass: rgba(24, 14, 48, 0.78);
-  --glass-border: rgba(192, 132, 252, 0.30);
-  --text: #F3E8FF;
-  --muted: #B8A6D9;
-  --cyan: #38BDF8;
-  --gold: #FDE047;
-  --violet: #C084FC;
-  --rose: #F472B6;
+  /* S1 Winner: Celestial Astrolabe — Deep Night Indigo + Warm Paper + Brass Gold */
+  --space-0: #0B1026;
+  --space-1: #131B3E;
+  --glass: #FBF7EC;
+  --glass-border: rgba(233, 196, 106, 0.42);
+  --text: #FBF7EC;
+  --paper-ink: #0B1026;
+  --paper-muted: #475569;
+  --muted: #CBD5E1;
+  --cyan: #2FA8A0;
+  --gold: #E9C46A;
+  --violet: #2FA8A0;
+  --rose: #C8643C;
   --topbar-h: 58px;
   --footer-h: 36px;
 }
@@ -19,10 +21,9 @@ html, body { margin: 0; padding: 0; overflow-x: hidden; }
 body {
   color: var(--text);
   background:
-    radial-gradient(circle at 15% 18%, rgba(192, 132, 252, 0.28), transparent 40%),
-    radial-gradient(circle at 82% 24%, rgba(56, 189, 248, 0.22), transparent 38%),
-    radial-gradient(circle at 52% 86%, rgba(244, 114, 182, 0.20), transparent 42%),
-    linear-gradient(160deg, #120A24 0%, #0C122B 58%, #070918 100%);
+    radial-gradient(circle at 50% 42%, rgba(233, 196, 106, 0.14), transparent 44%),
+    radial-gradient(circle at 22% 76%, rgba(47, 168, 160, 0.12), transparent 40%),
+    linear-gradient(165deg, #0B1026 0%, #101836 58%, #070B1A 100%);
   font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "Geeza Pro", sans-serif;
   overflow-y: hidden;
   min-height: 100vh;
@@ -137,15 +138,51 @@ input[type="search"]::placeholder { color: var(--muted); }
 .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
 
 .drawer {
-  background: var(--glass);
-  backdrop-filter: blur(18px);
-  border-inline-start: 1px solid var(--glass-border);
+  background: #FBF7EC;
+  color: #0B1026;
+  border-inline-start: 2px solid #E9C46A;
   padding: 16px 18px 22px;
   overflow-y: auto;
   height: 100%;
   min-width: 0;
   word-wrap: break-word;
 }
+.drawer .btn {
+  background: #EFE7D3;
+  color: #0B1026;
+  border-color: rgba(11, 16, 38, 0.18);
+}
+.drawer .btn.active, .drawer .btn-gold {
+  background: #E9C46A;
+  color: #0B1026;
+  border-color: #C99A2E;
+}
+.drawer .panel-card {
+  background: #FFFFFF;
+  color: #0B1026;
+  border: 1px solid rgba(11, 16, 38, 0.12);
+}
+.drawer .panel-card p,
+.drawer .panel-card div,
+.drawer .panel-card span {
+  color: #1E293B;
+}
+.drawer .panel-card .ayah-ar,
+.drawer .surah-header-ar {
+  color: #0B1026 !important;
+  font-family: "Amiri", serif;
+}
+.drawer .surah-row {
+  background: #FFFFFF;
+  color: #0B1026;
+  border-color: rgba(11, 16, 38, 0.12);
+}
+.drawer input[type="search"] {
+  background: #FFFFFF;
+  color: #0B1026;
+  border-color: rgba(11, 16, 38, 0.22);
+}
+.drawer input[type="search"]::placeholder { color: #64748B; }
 .drawer-tabs { display: flex; gap: 6px; margin-bottom: 12px; }
 .drawer-tabs .btn { flex: 1; text-align: center; padding: 6px 8px; font-size: 11.5px; }
 

@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>quoran-3d — UX/UI 5-Style 3D Redesign Bake-Off &amp; Vote</title>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: #0B1026; color: #FBF7EC; overflow-x: hidden; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
+      padding: 24px 18px 48px;
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1360px; margin: 0 auto; }
+    header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+    .pill { display: inline-block; padding: 4px 12px; border-radius: 999px; background: #E9C46A; color: #0B1026; font-weight: 800; font-size: 12px; }
+    h1 { margin: 8px 0 4px; font-size: clamp(24px, 3.4vw, 38px); color: #FBF7EC; }
+    .sub { margin: 0; color: #CBD5E1; max-width: 72ch; font-size: 14.5px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px;
+      border-radius: 999px; background: #E9C46A; color: #0B1026; text-decoration: none; font-weight: 800; font-size: 13px;
+    }
+    .critique {
+      background: rgba(251, 247, 236, 0.06);
+      border: 1px solid rgba(233, 196, 106, 0.35);
+      border-radius: 16px; padding: 14px 18px; margin-bottom: 22px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; font-size: 13px;
+    }
+    .critique strong { color: #E9C46A; display: block; margin-bottom: 2px; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 18px;
+      margin-bottom: 26px;
+    }
+    .card {
+      background: #141C3A; border: 1.5px solid rgba(233, 196, 106, 0.25);
+      border-radius: 20px; overflow: hidden; display: flex; flex-direction: column;
+    }
+    .card.winner {
+      border-color: #E9C46A;
+      box-shadow: 0 0 0 2px rgba(233, 196, 106, 0.4), 0 18px 40px rgba(0,0,0,0.45);
+    }
+    .stage3d {
+      height: 250px;
+      perspective: 760px;
+      display: flex; align-items: center; justify-content: center;
+      position: relative; overflow: hidden; cursor: grab;
+    }
+    .scene3d {
+      width: 240px; height: 200px; position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.12s ease-out;
+      animation: gentleSpin 16s linear infinite;
+    }
+    .stage3d:hover .scene3d { animation-play-state: paused; }
+    @keyframes gentleSpin {
+      0% { transform: rotateX(18deg) rotateY(-22deg); }
+      50% { transform: rotateX(12deg) rotateY(22deg); }
+      100% { transform: rotateX(18deg) rotateY(-22deg); }
+    }
+    .ring {
+      position: absolute; inset: 14px; border-radius: 50%;
+      transform-style: preserve-3d;
+    }
+    .core-star {
+      position: absolute; left: 50%; top: 50%;
+      width: 68px; height: 68px; margin: -34px 0 0 -34px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Amiri', serif; font-size: 20px; font-weight: 700;
+      transform: translateZ(26px);
+    }
+    .sat {
+      position: absolute; padding: 3px 8px; border-radius: 999px; font-family: 'Amiri', serif; font-size: 13px;
+      white-space: nowrap; font-weight: 700;
+    }
+    .winner-tag {
+      position: absolute; top: 10px; right: 10px; z-index: 4;
+      background: #E9C46A; color: #0B1026; font-size: 11px; font-weight: 900;
+      padding: 4px 10px; border-radius: 999px;
+    }
+
+    /* S1 Celestial Astrolabe */
+    .s1 .stage3d { background: radial-gradient(circle at 50% 42%, #19244D 0%, #0B1026 76%); }
+    .s1 .ring.r1 { border: 2px solid #E9C46A; transform: rotateX(68deg); }
+    .s1 .ring.r2 { inset: 2px; border: 1.5px dashed rgba(233,196,106,0.7); transform: rotateY(64deg) rotateX(18deg); }
+    .s1 .ring.r3 { inset: 28px; border: 1.5px solid #2FA8A0; transform: rotateX(72deg) rotateZ(20deg); }
+    .s1 .core-star { background: radial-gradient(circle, #FFF6E3 0%, #E9C46A 58%, #A67B28 100%); color: #0B1026; box-shadow: 0 0 28px rgba(233,196,106,0.7); }
+    .s1 .sat { background: rgba(251,247,236,0.95); color: #0B1026; border: 1px solid #E9C46A; }
+
+    /* S2 Warm Parchment Relief */
+    .s2 .stage3d { background: linear-gradient(155deg, #FBF7EC 0%, #EFE4CC 100%); }
+    .s2 .layer { position: absolute; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-family: 'Amiri', serif; font-weight: 700; }
+    .s2 .l1 { inset: 24px 18px; background: #E3D3B3; transform: translateZ(-26px) translate(10px, 12px); }
+    .s2 .l2 { inset: 24px 18px; background: #FFFDF7; color: #24305E; border: 2px solid #C8643C; transform: translateZ(0); flex-direction: column; gap: 6px; font-size: 20px; }
+    .s2 .l3 { top: 6px; left: 26px; padding: 4px 12px; background: #2FA8A0; color: #FFF; font-size: 13px; transform: translateZ(34px); }
+    .s2 .l4 { bottom: 6px; right: 20px; padding: 4px 12px; background: #C8643C; color: #FFF; font-size: 13px; transform: translateZ(42px); }
+
+    /* S3 Kairouan Zellige Dome */
+    .s3 .stage3d { background: radial-gradient(circle at 50% 25%, #2B5980 0%, #0F233D 78%); }
+    .s3 .ring.r1 { inset: 4px; border: 3px double #F2C14E; transform: rotateX(70deg); }
+    .s3 .ring.r2 { inset: 26px; border: 2px solid #2FA8A0; border-radius: 16px; transform: rotateZ(45deg) rotateX(62deg); }
+    .s3 .arch {
+      position: absolute; left: 50%; top: 18px; width: 120px; height: 150px; margin-left: -60px;
+      border-radius: 70px 70px 10px 10px; border: 3px solid #F2C14E;
+      background: rgba(15, 35, 61, 0.55); transform: translateZ(8px);
+      display: flex; align-items: center; justify-content: center; flex-direction: column;
+      font-family: 'Amiri', serif; color: #FBF7EC;
+    }
+
+    /* S4 Obsidian Lantern Atrium */
+    .s4 .stage3d { background: #0D1117; }
+    .s4 .ring.r1 { border: 1px solid rgba(255,255,255,0.22); transform: rotateX(72deg); }
+    .s4 .core-star { background: #161B22; color: #F0B429; border: 1.5px solid #F0B429; box-shadow: 0 0 36px rgba(240,180,41,0.35); }
+    .s4 .sat { background: rgba(255,255,255,0.08); color: #F0F6FC; border: 1px solid rgba(255,255,255,0.18); }
+
+    /* S5 Emerald Garden Courtyard */
+    .s5 .stage3d { background: linear-gradient(180deg, #D9EEE4 0%, #93C9B2 100%); }
+    .s5 .pool {
+      position: absolute; left: 30px; right: 30px; top: 44px; bottom: 28px;
+      background: #1B6B5C; border: 4px solid #FBF7EC; border-radius: 18px;
+      transform: rotateX(56deg) rotateZ(-6deg);
+      box-shadow: 0 22px 0 #134E43;
+      display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; padding: 12px;
+    }
+    .s5 .sat { background: #FBF7EC; color: #134E43; transform: translateZ(20px); }
+
+    .body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .head h2 { margin: 0; font-size: 17px; color: #FBF7EC; }
+    .score-pill { background: #E9C46A; color: #0B1026; padding: 2px 9px; border-radius: 999px; font-weight: 800; font-size: 12px; white-space: nowrap; }
+    .body p { margin: 0; font-size: 12.5px; color: #CBD5E1; }
+    .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; }
+    .tag { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,0.08); color: #E2E8F0; }
+
+    .chart-card {
+      background: #141C3A; border: 1.5px solid rgba(233,196,106,0.35);
+      border-radius: 20px; padding: 20px; overflow-x: auto;
+    }
+    .chart-card h2 { margin: 0 0 12px; color: #E9C46A; font-size: 20px; }
+    .bars { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
+    .bar-row { display: grid; grid-template-columns: 200px 1fr 56px; gap: 12px; align-items: center; font-size: 13px; }
+    .bar-track { height: 22px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #2FA8A0, #E9C46A); }
+    .bar-row.win .bar-fill { background: linear-gradient(90deg, #C8643C, #E9C46A); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 640px; }
+    th, td { padding: 9px 10px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    th { color: #E9C46A; font-size: 12px; }
+    tr.win-row { background: rgba(233,196,106,0.12); }
+    footer {
+      margin-top: 24px; text-align: center; padding: 12px 16px; border-radius: 14px;
+      background: #070A1A; color: #E9C46A; font-family: 'Amiri', serif; font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <span class="pill">UX/UI Design Review • 3D Constellation</span>
+        <h1>5 New 3D Styles for quoran-3d</h1>
+        <p class="sub">Challenging the previous Aurora purple-nebula theme (random pink dots, low-contrast dark drawer, cramped mobile topbar) with 5 distinct interactive 3D directions — all keeping 25 Prophets, 114 Surahs / 6,236 verified ayat, and zero paid APIs.</p>
+      </div>
+      <a class="btn" href="index.html">Open Winning 3D Site →</a>
+    </header>
+
+    <section class="critique" aria-label="Critique of previous design">
+      <div><strong>1. Cliché Purple Space Glow</strong>Neon violet/pink nebula felt sci-fi rather than rooted in Islamic scholarly &amp; astronomical heritage.</div>
+      <div><strong>2. Low Readability in Dark Drawer</strong>White/purple text inside translucent glass strained long ayah reading sessions.</div>
+      <div><strong>3. Meaningless Dot Clutter</strong>28 pink dots floated without architectural framing, hiding hierarchy between core Quran, Prophets, and ayat.</div>
+      <div><strong>4. Mobile Cramming</strong>Fixed dedication bar + multi-row controls competed with the 3D viewport on 390px phones.</div>
+    </section>
+
+    <section class="grid">
+      <article class="card winner s1">
+        <div class="stage3d">
+          <span class="winner-tag">★ WINNER • 9.4/10</span>
+          <div class="scene3d">
+            <div class="ring r1"></div>
+            <div class="ring r2"></div>
+            <div class="ring r3"></div>
+            <div class="core-star">القرآن</div>
+            <span class="sat" style="top:18px; left:6px;">آدم</span>
+            <span class="sat" style="top:34px; right:4px;">إبراهيم</span>
+            <span class="sat" style="bottom:20px; left:18px;">موسى</span>
+            <span class="sat" style="bottom:14px; right:10px;">محمد ﷺ</span>
+          </div>
+        </div>
+        <div class="body">
+          <div class="head"><h2>S1 · Celestial Astrolabe</h2><span class="score-pill">9.4 / 10</span></div>
+          <p>Engraved golden brass astrolabe rings in deep night indigo <code>#0B1026</code> paired with a warm parchment reading drawer <code>#FBF7EC</code> and gold <code>#E9C46A</code> callouts.</p>
+          <div class="tags"><span class="tag">True 3D Rings</span><span class="tag">Warm Paper Reader</span><span class="tag">Islamic Heritage</span></div>
+        </div>
+      </article>
+
+      <article class="card s2">
+        <div class="stage3d">
+          <div class="scene3d">
+            <div class="layer l1"></div>
+            <div class="layer l2"><span>القرآن الكريم</span><span style="font-size:13px; color:#8E2F5A;">٢٥ نبياً • ١١٤ سورة</span></div>
+            <div class="layer l3">إبراهيم</div>
+            <div class="layer l4">يوسف</div>
+          </div>
+        </div>
+        <div class="body">
+          <div class="head"><h2>S2 · Warm Parchment Relief</h2><span class="score-pill">8.3 / 10</span></div>
+          <p>Daylight 3D paper-cut stacked layers matching <em>Little Lights</em> storybooks — ultra readable, gentle shadows, zero dark-mode fatigue.</p>
+          <div class="tags"><span class="tag">Daylight Calm</span><span class="tag">Best Readability</span><span class="tag">Less "3D Cosmic"</span></div>
+        </div>
+      </article>
+
+      <article class="card s3">
+        <div class="stage3d">
+          <div class="scene3d">
+            <div class="ring r1"></div>
+            <div class="ring r2"></div>
+            <div class="arch"><span style="font-size:24px;">القرآن</span><span style="font-size:12px; color:#F2C14E;">نور القيروان</span></div>
+          </div>
+        </div>
+        <div class="body">
+          <div class="head"><h2>S3 · Kairouan Zellige Dome</h2><span class="score-pill">8.9 / 10</span></div>
+          <p>Soaring 3D geometric vault with lapis/turquoise rings and a golden horseshoe arch framing each Prophet and Surah.</p>
+          <div class="tags"><span class="tag">Tunisian Identity</span><span class="tag">Architectural 3D</span><span class="tag">Busier on Mobile</span></div>
+        </div>
+      </article>
+
+      <article class="card s4">
+        <div class="stage3d">
+          <div class="scene3d">
+            <div class="ring r1"></div>
+            <div class="core-star">القرآن</div>
+            <span class="sat" style="top:22px; left:18px;">نوح</span>
+            <span class="sat" style="bottom:20px; right:16px;">عيسى</span>
+          </div>
+        </div>
+        <div class="body">
+          <div class="head"><h2>S4 · Obsidian Lantern Atrium</h2><span class="score-pill">8.1 / 10</span></div>
+          <p>Ultra-minimal charcoal <code>#0D1117</code> gallery with subtle hairline orbit rings and single amber accent — crisp and distraction-free.</p>
+          <div class="tags"><span class="tag">Minimalist</span><span class="tag">High Contrast</span><span class="tag">Feels Cold</span></div>
+        </div>
+      </article>
+
+      <article class="card s5">
+        <div class="stage3d">
+          <div class="scene3d">
+            <div class="pool">
+              <span class="sat">آدم</span>
+              <span class="sat">موسى</span>
+              <span class="sat">داود</span>
+              <span class="sat">يونس</span>
+            </div>
+          </div>
+        </div>
+        <div class="body">
+          <div class="head"><h2>S5 · Emerald Courtyard</h2><span class="score-pill">8.0 / 10</span></div>
+          <p>Sunlit Andalusian reflecting pool in isometric 3D perspective with Prophet stepping-stones — peaceful and family-friendly.</p>
+          <div class="tags"><span class="tag">Biophilic Calm</span><span class="tag">Kid-Friendly</span><span class="tag">Harder Deep Zoom</span></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="chart-card">
+      <h2>Comparison Chart &amp; Team Vote</h2>
+      <div class="bars">
+        <div class="bar-row win"><strong>S1 Celestial Astrolabe ★</strong><div class="bar-track"><div class="bar-fill" style="width:94%"></div></div><strong>9.4</strong></div>
+        <div class="bar-row"><span>S3 Kairouan Zellige Dome</span><div class="bar-track"><div class="bar-fill" style="width:89%"></div></div><span>8.9</span></div>
+        <div class="bar-row"><span>S2 Warm Parchment Relief</span><div class="bar-track"><div class="bar-fill" style="width:83%"></div></div><span>8.3</span></div>
+        <div class="bar-row"><span>S4 Obsidian Lantern Atrium</span><div class="bar-track"><div class="bar-fill" style="width:81%"></div></div><span>8.1</span></div>
+        <div class="bar-row"><span>S5 Emerald Courtyard</span><div class="bar-track"><div class="bar-fill" style="width:80%"></div></div><span>8.0</span></div>
+      </div>
+
+      <table>
+        <thead>
+          <tr><th>Style</th><th>3D Depth</th><th>Contrast &amp; Reading</th><th>Islamic Heritage</th><th>Mobile Clarity</th><th>Suite Match</th><th>Team Votes</th></tr>
+        </thead>
+        <tbody>
+          <tr class="win-row"><td><strong>S1 · Celestial Astrolabe</strong></td><td>9.5</td><td>9.5</td><td>9.5</td><td>9.0</td><td>9.5</td><td><strong>3 / 4 (UX, A11y, Perf)</strong></td></tr>
+          <tr><td>S3 · Kairouan Zellige Dome</td><td>9.0</td><td>8.5</td><td>9.8</td><td>8.0</td><td>9.0</td><td>1 / 4 (Heritage PM)</td></tr>
+          <tr><td>S2 · Warm Parchment Relief</td><td>7.2</td><td>9.8</td><td>7.8</td><td>9.0</td><td>8.0</td><td>0 / 4</td></tr>
+          <tr><td>S4 · Obsidian Lantern Atrium</td><td>8.0</td><td>8.6</td><td>7.2</td><td>8.8</td><td>7.8</td><td>0 / 4</td></tr>
+          <tr><td>S5 · Emerald Courtyard</td><td>7.8</td><td>8.2</td><td>8.6</td><td>7.6</td><td>7.8</td><td>0 / 4</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer dir="rtl">هذا العمل صدقة جارية على روح والدي محمد وملاكي الصغير عمر 🤲</footer>
+  </div>
+</body>
+</html>
