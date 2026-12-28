@@ -794,9 +794,9 @@
           </div>
         </div>
         <div class="panel-card">
-          <strong style="font-size:12.5px; color:#38BDF8;">${lang === "ar" ? "ملخص تفسير العلماء" : "SCHOLAR TAFSIR SUMMARY"}</strong>
+          <strong style="font-size:12.5px; color:#38BDF8;">${lang === "ar" ? "ملاحظة للمتعلّم" : "LEARNER NOTE"}</strong>
           ${sch}
-          <p class="scholar-disclaimer">${lang === "ar" ? "ملخصات مبسّطة للأطفال وليست اقتباساً حرفياً من كتب التفسير." : "Simplified paraphrases for learners (cf. = compare); not verbatim scholar quotations."}</p>
+          <p class="scholar-disclaimer">${lang === "ar" ? "ملاحظات مبسّطة للمتعلّمين وليست اقتباسات أو إسنادات لكتب التفسير الكلاسيكية." : "Simplified learner notes — not attributed to or quoted from classical tafsir works unless a verified link is attached."}</p>
         </div>
         <div class="panel-card">
           <strong style="font-size:12.5px; color:#C084FC;">${lang === "ar" ? "السياق التاريخي" : "HISTORICAL CONTEXT"}</strong>
