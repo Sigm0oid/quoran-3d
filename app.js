@@ -554,7 +554,7 @@
   function tabsBarHtml() {
     return `<div class="drawer-tabs">
       <button id="tabInspect" class="btn ${drawerTab === "inspect" ? "active" : ""}">${lang === "ar" ? "تفاصيل" : "Inspect"}</button>
-      <button id="tabRag" class="btn ${drawerTab === "rag" ? "active" : ""}">${lang === "ar" ? "بحث RAG" : "Ask RAG"}</button>
+      <button id="tabRag" class="btn ${drawerTab === "rag" ? "active" : ""}">${lang === "ar" ? "ابحث في القصص" : "Search stories"}</button>
       <button id="tabQuran" class="btn ${drawerTab === "quran" ? "active" : ""}">${lang === "ar" ? "السور (١١٤)" : "Quran 114"}</button>
     </div>`;
   }
@@ -736,10 +736,10 @@
         </button>`).join("") || `<p style="font-size:13px; color:#9AB0D4;">${lang === "ar" ? "لا توجد نتيجة مطابقة — جرّب: الصبر، الشكر، الوالدين، يونس." : "No direct match — try: forgiveness, patience, charity, parents, Ibrahim, Musa."}</p>`;
       panel.innerHTML = `${tabsBarHtml()}
         <div class="panel-card">
-          <strong style="font-size:13px; color:#FDE047;">${lang === "ar" ? "بحث دلالي محلي (دون إنترنت)" : "OFFLINE QURAN RAG SEARCH"}</strong>
-          <p style="font-size:12px; color:#B8A6D9; margin:5px 0 10px;">${lang === "ar" ? "بحث محلي عبر TF-IDF وتشابه جيب التمام داخل ٢٨ آية محورية وتفسير موثّق." : "Client-side TF-IDF + cosine similarity over 28 anchor passages (all 25 Prophets), tafsir summaries &amp; context."}</p>
+          <strong style="font-size:13px; color:#FDE047;">${lang === "ar" ? "البحث في ٢٨ قصة قرآنية" : "SEARCH STORIES (28 PASSAGES)"}</strong>
+          <p style="font-size:12px; color:#B8A6D9; margin:5px 0 10px;">${lang === "ar" ? "يبحث محلياً في ٢٨ آية محورية مرتبطة بالأنبياء الـ٢٥ فقط (وليس جميع آيات القرآن الـ٦٢٣٦). لتصفح جميع السور استخدم تبويب القرآن ١١٤." : "Searches only the 28 featured story passages linked to the 25 Prophets (not all 6,236 ayat). Use the Quran 114 tab to browse any surah."}</p>
           <form id="ragForm" style="display:flex; gap:6px;">
-            <input id="ragQ" type="search" value="${esc(lastRagQuery)}" placeholder="${lang === "ar" ? "اسأل عن نبي أو درس..." : "Ask about a lesson or prophet..."}" style="flex:1; width:auto; min-width:0;" />
+            <input id="ragQ" type="search" value="${esc(lastRagQuery)}" placeholder="${lang === "ar" ? "ابحث في القصص الـ٢٨..." : "Search 28 story passages..."}" style="flex:1; width:auto; min-width:0;" />
             <button type="submit" class="btn btn-gold">${lang === "ar" ? "ابحث" : "Ask"}</button>
           </form>
           <div style="margin-top:8px;">
