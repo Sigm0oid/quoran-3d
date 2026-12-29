@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Quran Games Hub — Solo, Pairs &amp; Family Learning (quoran-3d)</title>
+  <meta name="description" content="Play verified bilingual (EN/AR) Quran games for Solo, Pairs, and Family teams: 1,000+ Quiz Questions, Guess the Ayah/Prophet/Surah, 3D Flip Cards, Surah Order Scramble, and Word Frequency Duel." />
+  <meta name="theme-color" content="#0B1026" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230B1026'/%3E%3Cpath d='M38 14a18 18 0 1 0 12 31 15 15 0 1 1-12-31z' fill='%23E9C46A'/%3E%3Ccircle cx='44' cy='21' r='2.8' fill='%232FA8A0'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,700&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="games/games.css" />
+</head>
+<body>
+  <header class="games-topbar">
+    <div class="brand-group">
+      <div class="brand-emblem" aria-hidden="true">🌙</div>
+      <div class="brand-titles">
+        <div id="brandName" class="brand-name">Quran Games Hub</div>
+        <div id="brandSub" class="brand-sub">Solo • Pairs • Family (2–6 Teams)</div>
+      </div>
+    </div>
+    <nav class="topbar-actions" aria-label="Primary navigation">
+      <a id="nav3dMap" class="g-btn" href="index.html">🌌 3D Graph</a>
+      <button id="muteBtn" type="button" class="g-btn g-btn-icon" aria-label="Mute sound">🔊</button>
+      <button id="langBtn" type="button" class="g-btn g-btn-gold" aria-label="Switch language">العربية</button>
+    </nav>
+  </header>
+
+  <main class="games-main">
+    <section class="players-panel" aria-label="Game mode and scoreboard">
+      <div class="players-panel-head">
+        <div id="modePills" class="mode-pills" role="group" aria-label="Player mode"></div>
+        <div id="scoreboardActions" class="scoreboard-actions"></div>
+      </div>
+      <div id="scoreboardGrid" class="scoreboard-grid" aria-live="polite"></div>
+    </section>
+
+    <div id="lobbyView"></div>
+
+    <section id="stageView" class="game-stage-wrap" hidden>
+      <div class="stage-header">
+        <div class="stage-title-group">
+          <span id="stageIcon" style="font-size:26px;" aria-hidden="true">🎮</span>
+          <h2 id="stageTitle" class="stage-title">Game</h2>
+        </div>
+        <button id="backToLobbyBtn" type="button" class="g-btn g-btn-paper">← All Games</button>
+      </div>
+      <div id="stageBody"></div>
+    </section>
+  </main>
+
+  <div id="gameToast" class="g-toast" role="status" aria-live="polite"></div>
+
+  <div id="celebrationOverlay" class="celebration-overlay" role="dialog" aria-modal="true" aria-labelledby="celebTitle" hidden>
+    <div id="confettiLayer" class="confetti-layer" aria-hidden="true"></div>
+    <div class="celebration-card">
+      <div class="star-burst-3d" aria-hidden="true">
+        <div class="star-burst-icon">🏆</div>
+      </div>
+      <h2 id="celebTitle" class="celebration-title">MashaAllah! Well Done!</h2>
+      <p id="celebSub" class="celebration-subtitle"></p>
+      <div id="celebStars" class="celebration-stars" aria-hidden="true">⭐⭐⭐</div>
+      <div class="celebration-actions">
+        <button id="celebReplayBtn" type="button" class="g-btn g-btn-gold">Play Again</button>
+        <button id="celebLobbyBtn" type="button" class="g-btn g-btn-paper">All Games</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="dedication-footer" dir="rtl">
+    هذا العمل صدقة جارية على روح والدي محمد وملاكي الصغير عمر 🤲
+  </footer>
+
+  <script src="graph_data.js"></script>
+  <script src="games/sfx.js"></script>
+  <script src="games/quiz_game.js"></script>
+  <script src="games/guess_game.js"></script>
+  <script src="games/cards_game.js"></script>
+  <script src="games/extra_games.js"></script>
+  <script src="games/games_shell.js"></script>
+</body>
+</html>
