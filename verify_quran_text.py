@@ -26,6 +26,7 @@ DATA_JS = ROOT / "graph_data.js"
 INDEX_JSON = ROOT / "data" / "surahs_index.json"
 SURAHS_DIR = ROOT / "data" / "surahs"
 API = "https://api.alquran.cloud/v1/ayah/{surah}:{ayah}/editions/quran-simple,en.sahih"
+BASMALA = "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ"
 
 EXPECTED_PROPHET_IDS = {
     "t-adam", "t-idris", "t-nuh", "t-hud", "t-salih", "t-ibrahim", "t-lut", "t-ismail",
@@ -72,12 +73,28 @@ def main() -> int:
             if rec["n"] != expected_n:
                 print(f"[FAIL] Surah {num}: expected ayah {expected_n}, got {rec['n']}")
                 errors += 1
+            if rec["ar"].startswith("\ufeff"):
+                print(f"[FAIL] Leading BOM found at {num}:{rec['n']}")
+                errors += 1
             if not rec.get("ar", "").strip() or not rec.get("en", "").strip():
                 print(f"[FAIL] Empty ayah text at {num}:{rec['n']}")
                 empty_ayat += 1
                 errors += 1
             ayah_lookup[(num, rec["n"])] = rec
             total_ayat += 1
+        a1 = sd["ayat"][0]["ar"].strip()
+        if num == 1:
+            if a1 != BASMALA or sd.get("has_basmala") is not False:
+                print(f"[FAIL] Surah 1 ayah 1 must BE the basmala (has_basmala=false)")
+                errors += 1
+        elif num == 9:
+            if a1.startswith(BASMALA) or sd.get("has_basmala") is not False:
+                print(f"[FAIL] Surah 9 (At-Tawbah) must have no basmala")
+                errors += 1
+        else:
+            if a1.startswith(BASMALA) or sd.get("has_basmala") is not True:
+                print(f"[FAIL] Surah {num}: ayah 1 must not start with basmala and has_basmala must be true")
+                errors += 1
 
     if total_ayat != 6236:
         print(f"[FAIL] Expected 6236 total ayat, got {total_ayat}")
